@@ -1,0 +1,152 @@
+from conway.Eis use E
+from conway.Eis.E use coded as E-coded, comm_ring as E-comm_ring, has_star as E-has_star, star_ring as E-star_ring
+from mathlib.Algebra.Arithmetic.NatCast use #◌, ℕ↑
+from mathlib.Algebra.Arithmetic.Int use ℤ↑
+from mathlib.Algebra.Notation.Defs use star
+from mathlib.Algebra.Star.Basic use star_trivial, StarRing, star-of_nat, star-int_cast
+from mathlib.Algebra.Ring.Defs use CommRing
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌, ◌*ᵥ◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.ConjTranspose use ◌ᴴ
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.Prelude.Base use ℤ, ap, fun_ext, sym, ◌∙◌, ⇓, Coded, Fin, ℕ, 𝟙, 𝟘, ◌•◌, ◌≡◌, ◌+◌, ◌*◌, ◌-◌
+from mathlib.SolverAdapter.Calls use int_arith, nat_arith, by_noncomm_ring, by_algebra, by_default, terms, words, ◌⨾◌
+from mathlib.SolverAdapter.Combinations use by_combination, ◌*ᵉ◌, ◌+ᵉ◌, ◌-ᵉ◌, ◌ᵉ*◌, ◌•ᵉ◌
+from mathlib.Algebra.BigOperators.Fin.Fin use sum-const as Fin-sum_const
+from mathlib.Algebra.BigOperators.Group.Finset.Defs use ∑◌
+from mathlib.Data.Nat.Cast.Defs use nsmul-one
+mod Int where
+  unfoldable pub from mathlib.Base.Int.Int use computes
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.ConjTranspose.Matrix use conj_transpose-eq-transpose_of_trivial, conj_transpose-mul, conj_transpose-smul, conj_transpose-one, conj_transpose-add
+  pub from mathlib.Data.Matrix.Mul.Matrix use transpose-mul
+  pub from mathlib.Data.Matrix.Diagonal.Matrix use transpose-one
+  pub from mathlib.Data.Matrix.Mul.Matrix use mul_assoc, smul-mul, mul-smul, mul_apply, ring
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use transpose_apply, ext, smul, unwrap, wrap, of_apply, of·, transpose-smul, transpose-sub, transpose-add
+  unfoldable pub from mathlib.Data.Matrix.Mul.Matrix use mul_vec
+
+mod _ {ℓ} {R : Type ℓ} ⦃cR : Coded R⦄ ⦃cr : CommRing R⦄ ⦃sr : StarRing R⦄ (n r : ℕ) where
+  pub nbk_identity : (N : Matrix (Fin n) (Fin n) R) (B : Matrix (Fin n) (Fin r) R)
+      (C : Matrix (Fin r) (Fin n) R) (lam : R)
+      → N ᴴ ≡ N → N *ₘ N ≡ lam • N → C *ₘ B ≡ 𝟙
+      → ((x : Fin n → R) → N *ᵥ x ≡ lam • x → B *ᵥ (C *ᵥ x) ≡ x)
+      → N ≡ B *ₘ (C *ₘ N *ₘ C ᴴ) *ₘ B ᴴ
+  unfolding Matrix.mul_vec Matrix.unwrap Matrix.wrap
+  nbk_identity N B C lam hN hNN hCB hker =
+      let hBCN : B *ₘ (C *ₘ N) ≡ N = Matrix.ext (λ i j. ap (λ f. f i) (hker (λ k. ⇓ N k j) (fun_ext (λ i'. ap (λ M. ⇓ M i' j) hNN)))) in
+      let h2 : N ≡ (N *ₘ C ᴴ) *ₘ B ᴴ =
+          sym hN ∙ ap (λ X. X ᴴ) (sym hBCN) ∙ Matrix.conj_transpose-mul B (C *ₘ N)
+          ∙ ap (λ X. X *ₘ B ᴴ) (Matrix.conj_transpose-mul C N)
+          ∙ ap (λ X. (X *ₘ C ᴴ) *ₘ B ᴴ) hN in
+      let hLR : B *ₘ (C *ₘ N *ₘ C ᴴ) *ₘ B ᴴ ≡ B *ₘ (C *ₘ ((N *ₘ C ᴴ) *ₘ B ᴴ)) =
+          Matrix.mul_assoc B (C *ₘ N *ₘ C ᴴ) (B ᴴ)
+          ∙ ap (λ X. B *ₘ X) (Matrix.mul_assoc (C *ₘ N) (C ᴴ) (B ᴴ)
+              ∙ Matrix.mul_assoc C N (C ᴴ *ₘ B ᴴ)
+              ∙ ap (λ X. C *ₘ X) (sym (Matrix.mul_assoc N (C ᴴ) (B ᴴ)))) in
+      sym hBCN ∙ ap (λ X. B *ₘ (C *ₘ X)) h2 ∙ sym hLR
+
+mod _ (n r : ℕ) where
+  pub nbk_identity_int : (N : Matrix (Fin n) (Fin n) ℤ) (B : Matrix (Fin n) (Fin r) ℤ)
+      (C : Matrix (Fin r) (Fin n) ℤ) (lam : ℤ)
+      → N ᵀ ≡ N → N *ₘ N ≡ lam • N → C *ₘ B ≡ 𝟙
+      → ((x : Fin n → ℤ) → N *ᵥ x ≡ lam • x → B *ᵥ (C *ᵥ x) ≡ x)
+      → N ≡ B *ₘ (C *ₘ N *ₘ C ᵀ) *ₘ B ᵀ
+  nbk_identity_int N B C lam hN hNN hCB hker =
+      rw (← Matrix.conj_transpose-eq-transpose_of_trivial B, ← Matrix.conj_transpose-eq-transpose_of_trivial C)
+        (nbk_identity n r N B C lam (Matrix.conj_transpose-eq-transpose_of_trivial N ∙ hN) hNN hCB hker)
+
+mod _ where
+  pub star_7 : star (#◌ {R = E} 7) ≡ #◌ {R = E} 7
+  star_7 = star-of_nat 7
+
+  pub star_4 : star (#◌ {R = E} 4) ≡ #◌ {R = E} 4
+  star_4 = star-of_nat 4
+
+  pub star_int_cast : (z : ℤ) → star (ℤ↑ {R = E} z) ≡ ℤ↑ z
+  star_int_cast z = star-int_cast z
+
+mod _ (n : ℕ) where
+  pub ident_E : (M : Matrix (Fin n) (Fin n) E) → M ᴴ ≡ M → M * M + M ≡ (#◌ {R = E} 12) • 𝟙
+      → ((M + (#◌ {R = E} 4) • 𝟙) ᴴ ≡ M + (#◌ {R = E} 4) • 𝟙) × ((M + (#◌ {R = E} 4) • 𝟙) * (M + (#◌ {R = E} 4) • 𝟙) ≡ (#◌ {R = E} 7) • (M + (#◌ {R = E} 4) • 𝟙))
+  ident_E M hM h2 =
+      (Matrix.conj_transpose-add M ((#◌ {R = E} 4) • 𝟙)
+        ∙ ap (λ X. X + ((#◌ {R = E} 4) • 𝟙) ᴴ) hM
+        ∙ ap (λ X. M + X) (Matrix.conj_transpose-smul (#◌ {R = E} 4) 𝟙 ∙ ap (λ s. s • 𝟙 ᴴ) star_4 ∙ ap (λ X. (#◌ {R = E} 4) • X) Matrix.conj_transpose-one),
+       by_combination h2 (by_algebra E ⦃r = Matrix.ring⦄ (reify words) tt))
+
+mod _ (n : ℕ) where
+  abbrev pub matJ : Matrix (Fin n) (Fin n) ℤ
+  matJ = Matrix.of· (λ _ _. 𝟙)
+
+  abbrev pub ones : Fin n → ℤ
+  ones = λ _. 𝟙
+
+  pub matJ_symm : matJ ᵀ ≡ matJ
+  matJ_symm = Matrix.ext (λ i j. Matrix.transpose_apply matJ i j ∙ Matrix.of_apply (λ _ _. 𝟙) j i ∙ sym (Matrix.of_apply (λ _ _. 𝟙) i j))
+
+  pub Q_mul_J : (Q : Matrix (Fin n) (Fin n) ℤ) (c : ℤ) → Q *ᵥ ones ≡ c • ones → Q * matJ ≡ c • matJ
+  unfolding Matrix.mul_vec mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.LinearAlgebra.Matrix.Defs.Matrix.of mathlib.Logic.Equiv.Defs.Equiv.refl
+  Q_mul_J Q c hQ1 = Matrix.ext (λ i j. ap (λ f. f i) hQ1)
+
+  pub sum_ones : ∑ (λ (_ : Fin n). 𝟙 {α = ℤ}) ≡ ℕ↑ {R = ℤ} n
+  sum_ones = Fin-sum_const n 𝟙 ∙ nsmul-one n
+
+  pub J_mul_ones : ℕ↑ {R = ℤ} n ≡ #◌ {R = ℤ} 33 → matJ *ᵥ ones ≡ #◌ {R = ℤ} 33 • ones
+  unfolding Matrix.mul_vec mathlib.Data.Matrix.Mul.dot_product mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.LinearAlgebra.Matrix.Defs.Matrix.of mathlib.Logic.Equiv.Defs.Equiv.refl Int.computes
+  J_mul_ones hn = fun_ext (λ i. sum_ones ∙ hn)
+
+  pub J_mul_J : ℕ↑ {R = ℤ} n ≡ #◌ {R = ℤ} 33 → matJ * matJ ≡ #◌ {R = ℤ} 33 • matJ
+  J_mul_J hn = Q_mul_J matJ (#◌ {R = ℤ} 33) (J_mul_ones hn)
+
+  pub J_mul_Q : (Q : Matrix (Fin n) (Fin n) ℤ) → Q ᵀ ≡ Q → Q *ᵥ ones ≡ #◌ {R = ℤ} 14 • ones → matJ * Q ≡ #◌ {R = ℤ} 14 • matJ
+  J_mul_Q Q hQs hQ1 =
+      sym (ap (λ X. X * Q ᵀ) matJ_symm ∙ ap (λ X. matJ * X) hQs)
+      ∙ sym (Matrix.transpose-mul Q matJ)
+      ∙ ap (λ X. X ᵀ) (Q_mul_J Q (#◌ {R = ℤ} 14) hQ1)
+      ∙ Matrix.transpose-smul (#◌ {R = ℤ} 14) matJ
+      ∙ ap (λ X. (#◌ {R = ℤ} 14) • X) matJ_symm
+
+  abbrev pub matN : Matrix (Fin n) (Fin n) ℤ → Matrix (Fin n) (Fin n) ℤ
+  matN Q = #◌ {R = ℤ} 11 • (Q + #◌ {R = ℤ} 4 • 𝟙) - #◌ {R = ℤ} 6 • matJ
+
+  abbrev pub matNW : Matrix (Fin n) (Fin n) ℤ → Matrix (Fin n) (Fin n) ℤ
+  matNW Q = #◌ {R = ℤ} 3 • (Q + #◌ {R = ℤ} 4 • 𝟙) - matJ
+
+  pub A_symm : (Q : Matrix (Fin n) (Fin n) ℤ) → Q ᵀ ≡ Q → (Q + #◌ {R = ℤ} 4 • 𝟙) ᵀ ≡ Q + #◌ {R = ℤ} 4 • 𝟙
+  A_symm Q hQs =
+      Matrix.transpose-add Q (#◌ {R = ℤ} 4 • 𝟙)
+      ∙ ap (λ X. X + (#◌ {R = ℤ} 4 • 𝟙) ᵀ) hQs
+      ∙ ap (λ X. Q + X) (Matrix.transpose-smul (#◌ {R = ℤ} 4) 𝟙 ∙ ap (λ X. #◌ {R = ℤ} 4 • X) Matrix.transpose-one)
+
+  pub matN_symm : (Q : Matrix (Fin n) (Fin n) ℤ) → Q ᵀ ≡ Q → matN Q ᵀ ≡ matN Q
+  matN_symm Q hQs =
+      Matrix.transpose-sub (#◌ {R = ℤ} 11 • (Q + #◌ {R = ℤ} 4 • 𝟙)) (#◌ {R = ℤ} 6 • matJ)
+      ∙ ap (λ X. X - (#◌ {R = ℤ} 6 • matJ) ᵀ) (Matrix.transpose-smul (#◌ {R = ℤ} 11) (Q + #◌ {R = ℤ} 4 • 𝟙))
+      ∙ ap (λ X. #◌ {R = ℤ} 11 • (Q + #◌ {R = ℤ} 4 • 𝟙) ᵀ - X) (Matrix.transpose-smul (#◌ {R = ℤ} 6) matJ)
+      ∙ ap (λ X. #◌ {R = ℤ} 11 • X - #◌ {R = ℤ} 6 • matJ ᵀ) (A_symm Q hQs)
+      ∙ ap (λ X. #◌ {R = ℤ} 11 • (Q + #◌ {R = ℤ} 4 • 𝟙) - #◌ {R = ℤ} 6 • X) matJ_symm
+
+  pub matNW_symm : (Q : Matrix (Fin n) (Fin n) ℤ) → Q ᵀ ≡ Q → matNW Q ᵀ ≡ matNW Q
+  matNW_symm Q hQs =
+      Matrix.transpose-sub (#◌ {R = ℤ} 3 • (Q + #◌ {R = ℤ} 4 • 𝟙)) matJ
+      ∙ ap (λ X. X - matJ ᵀ) (Matrix.transpose-smul (#◌ {R = ℤ} 3) (Q + #◌ {R = ℤ} 4 • 𝟙))
+      ∙ ap (λ X. #◌ {R = ℤ} 3 • X - matJ ᵀ) (A_symm Q hQs)
+      ∙ ap (λ X. #◌ {R = ℤ} 3 • (Q + #◌ {R = ℤ} 4 • 𝟙) - X) matJ_symm
+
+  pub matN_sq : (Q : Matrix (Fin n) (Fin n) ℤ) → ℕ↑ {R = ℤ} n ≡ #◌ {R = ℤ} 33 → Q ᵀ ≡ Q
+      → Q *ᵥ ones ≡ #◌ {R = ℤ} 14 • ones
+      → Q * Q + Q ≡ #◌ {R = ℤ} 12 • 𝟙 + #◌ {R = ℤ} 6 • matJ
+      → matN Q * matN Q ≡ #◌ {R = ℤ} 77 • matN Q
+  matN_sq Q hn hQs hQ1 hQ2 =
+      by_combination (#◌ {R = ℤ} 121 •ᵉ hQ2 -ᵉ #◌ {R = ℤ} 66 •ᵉ Q_mul_J Q (#◌ {R = ℤ} 14) hQ1
+          -ᵉ #◌ {R = ℤ} 66 •ᵉ J_mul_Q Q hQs hQ1 +ᵉ #◌ {R = ℤ} 36 •ᵉ J_mul_J hn)
+        (by_algebra ℤ ⦃r = Matrix.ring⦄ (reify words) tt)
+
+  pub matNW_sq : (Q : Matrix (Fin n) (Fin n) ℤ) → ℕ↑ {R = ℤ} n ≡ #◌ {R = ℤ} 33 → Q ᵀ ≡ Q
+      → Q *ᵥ ones ≡ #◌ {R = ℤ} 14 • ones
+      → Q * Q + Q ≡ #◌ {R = ℤ} 12 • 𝟙 + #◌ {R = ℤ} 6 • matJ
+      → matNW Q * matNW Q ≡ #◌ {R = ℤ} 21 • matNW Q
+  matNW_sq Q hn hQs hQ1 hQ2 =
+      by_combination (#◌ {R = ℤ} 9 •ᵉ hQ2 -ᵉ #◌ {R = ℤ} 3 •ᵉ Q_mul_J Q (#◌ {R = ℤ} 14) hQ1
+          -ᵉ #◌ {R = ℤ} 3 •ᵉ J_mul_Q Q hQs hQ1 +ᵉ J_mul_J hn)
+        (by_algebra ℤ ⦃r = Matrix.ring⦄ (reify words) tt)

@@ -1,0 +1,417 @@
+from mathlib.Algebra.Arithmetic.NatCast use #◌, #⟨◌⟩, ℕ↑
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌, ◌*ᵥ◌, dot_product
+from mathlib.Algebra.BigOperators.Group.Finset.Defs use ∑◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.Data.ZMod.Defs use ZMod
+from std.Equiv use ◌≃◌
+from std.Logic use ◌≢◌
+from mathlib.Prelude.Base use ℤ, Fin, ℕ, ◌*◌, ◌+◌, ◌-◌, -◌, ◌•◌, ◌≡◌, 𝟙, 𝟘, ⇓, ⟦◌⟧, ap, fun_ext, sym, ap₂, ◌∙◌, refl, or_elim, subst, ◌∨₁◌
+from mathlib.SolverAdapter.Steps.Decide use by_decide, computes
+from mathlib.SolverAdapter.Calls use by_default, by_ring, terms, as_written
+from mathlib.Algebra.BigOperators.Fin.Fin use sum-univ-three
+from mathlib.SolverAdapter.Steps.Omega use all_arith
+from mathlib.Base.Int use ℤ_coded
+from conway.Ident use matJ, ones
+from mathlib.Combinatorics.SimpleGraph.Basic use SimpleGraph, SimpleGraph-Adj
+from mathlib.Combinatorics.SimpleGraph.Maps use ◌≃g◌
+from mathlib.Core.Prelude use DecidableRel
+from mathlib.Basic.Logic.Basic use eq-or-ne
+from mathlib.Algebra.Group.Action.Defs use smul-eq-mul
+from mathlib.Algebra.Group.Monoid use pow-two
+from mathlib.Algebra.Ring.Defs use nsmul-eq-mul, Semiring-to_monoid
+from mathlib.Core.Core use ite-eq_left, ite-eq_right
+from mathlib.Prelude.Base use dec, ∃, obtain, El, by_em, or_inl, or_inr
+from mathlib.Prelude.Basic use if◌then◌else◌, ◌ᶜ
+from mathlib.Algebra.Group.Monoid use mul-one as int-mul-one
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use neg_apply, ext, unwrap, of·, of_apply, transpose_apply, add_apply, sub_apply, smul_apply
+  pub from mathlib.Data.Matrix.Mul.Matrix use mul_apply, semiring
+  pub from mathlib.Data.Matrix.Diagonal.Matrix use one_apply_eq, one_apply_ne
+  unfoldable pub from mathlib.Data.Matrix.Mul.Matrix use mul_vec
+  unfoldable pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use of
+mod SimpleGraph where
+  pub from mathlib.Combinatorics.SimpleGraph.AdjMatrix.SimpleGraph use adj_matrix, adj_matrix-mul_vec-const_apply_of_regular, adj_matrix_apply, transpose-adj_matrix, adj_matrix-mul_vec-const_apply_of_regular
+  pub from mathlib.Combinatorics.SimpleGraph.StronglyRegular.SimpleGraph use IsSrgWith
+  pub from mathlib.Combinatorics.SimpleGraph.Basic.SimpleGraph use compl-Adj, irrefl
+  pub from mathlib.Combinatorics.SimpleGraph.Finite.SimpleGraph use IsRegularOfDegree
+  pub mod Iso where
+    pub from mathlib.Combinatorics.SimpleGraph.Maps.SimpleGraph.Iso use map-Adj_iff
+  pub mod IsRegularOfDegree where
+    pub from mathlib.Combinatorics.SimpleGraph.Finite.SimpleGraph.IsRegularOfDegree use degree-eq
+  pub mod IsSrgWith where
+    pub from mathlib.Combinatorics.SimpleGraph.StronglyRegular.SimpleGraph.IsSrgWith use Matrix-eq, regular
+mod Int where
+  pub from mathlib.Algebra.Group.Int.Defs.Int use add_comm_monoid
+  unfoldable pub from mathlib.Base.Int.Int use computes
+mod Pi where
+  pub from mathlib.Algebra.Notation.Pi.Defs.Pi use smul_apply
+mod Finset where
+  pub from mathlib.Algebra.BigOperators.Group.Finset.Basic.Finset use sum-add_distrib
+  pub from mathlib.Data.Fintype.Defs.Finset use univ
+mod Equiv where
+  pub from mathlib.Logic.Equiv.Defs.Equiv use symm_apply_apply, symm
+  pub from mathlib.Algebra.BigOperators.Group.Finset.Defs.Equiv use sum-comp
+mod Fintype where
+  pub from mathlib.Data.Fintype.BigOperators.Fintype use sum-prod-type_right
+
+abbrev pub blk : Matrix (Fin 99) (Fin 99) ℤ → ((Fin 33 × ZMod 3) ≃ Fin 99) → ZMod 3 → Matrix (Fin 33) (Fin 33) ℤ
+blk B e c = Matrix.of· (λ (i j : Fin 33). ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c)))
+
+pub blk_apply : (B : Matrix (Fin 99) (Fin 99) ℤ) (e : (Fin 33 × ZMod 3) ≃ Fin 99) (c : ZMod 3) (i j : Fin 33)
+    → ⇓ (blk B e c) i j ≡ ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c))
+blk_apply B e c i j = Matrix.of_apply _ i j
+
+mod _ (B : Matrix (Fin 99) (Fin 99) ℤ) (e : (Fin 33 × ZMod 3) ≃ Fin 99) (τ : Fin 99 → Fin 99)
+    (hτ : (i : Fin 33) (k : ZMod 3) → τ (⟦ e ⟧ (i, k)) ≡ ⟦ e ⟧ (i, k + 𝟙))
+    (hinv : (u v : Fin 99) → ⇓ B (τ u) (τ v) ≡ ⇓ B u v) where
+  pub step : (l j : Fin 33) (k c k' c' : ZMod 3) → k' ≡ k + 𝟙 → c' ≡ c + 𝟙
+      → ⇓ B (⟦ e ⟧ (l, k')) (⟦ e ⟧ (j, c')) ≡ ⇓ B (⟦ e ⟧ (l, k)) (⟦ e ⟧ (j, c))
+  step l j k c k' c' hk hc =
+      rw (hk, hc, ← hτ l k, ← hτ j c) (hinv (⟦ e ⟧ (l, k)) (⟦ e ⟧ (j, c)))
+
+pub zcases : (m : ZMod 3) → m ≡ 𝟘 ∨₁ (m ≡ 𝟙 ∨₁ m ≡ #⟨ ZMod 3 ⟩ 2)
+zcases = by_decide (unfold computes in refl)
+
+pub z1 : (c : ZMod 3) → c ≡ c - 𝟙 + 𝟙
+z1 = by_decide (unfold computes in refl)
+
+pub z2 : (c : ZMod 3) → c - 𝟙 ≡ c - #⟨ ZMod 3 ⟩ 2 + 𝟙
+z2 = by_decide (unfold computes in refl)
+
+pub z3 : ◌≡◌ {A = ZMod 3} 𝟙 (𝟘 + 𝟙)
+z3 = by_decide (unfold computes in refl)
+
+pub z4 : ◌≡◌ {A = ZMod 3} (#⟨ ZMod 3 ⟩ 2) (𝟙 + 𝟙)
+z4 = by_decide (unfold computes in refl)
+
+pub z5 : (c : ZMod 3) → c - 𝟘 ≡ c
+z5 = by_decide (unfold computes in refl)
+
+pub sum3 : (f : ZMod 3 → ℤ) → ∑ f ≡ f 𝟘 + f 𝟙 + f (#⟨ ZMod 3 ⟩ 2)
+unfolding ZMod
+sum3 f = sum-univ-three {M = ℤ} ⦃cM = ℤ_coded⦄ ⦃mM = Int.add_comm_monoid⦄ f
+
+mod _ (B : Matrix (Fin 99) (Fin 99) ℤ) (e : (Fin 33 × ZMod 3) ≃ Fin 99) (τ : Fin 99 → Fin 99)
+    (hτ : (i : Fin 33) (k : ZMod 3) → τ (⟦ e ⟧ (i, k)) ≡ ⟦ e ⟧ (i, k + 𝟙))
+    (hinv : (u v : Fin 99) → ⇓ B (τ u) (τ v) ≡ ⇓ B u v) where
+  pub shift : (m : ZMod 3) (l j : Fin 33) (c : ZMod 3)
+      → ⇓ B (⟦ e ⟧ (l, m)) (⟦ e ⟧ (j, c)) ≡ ⇓ B (⟦ e ⟧ (l, 𝟘)) (⟦ e ⟧ (j, c - m))
+  shift m l j c =
+      or_elim (zcases m)
+        (λ h. rw (h, z5 c) refl)
+        (λ h'. or_elim h'
+          (λ h. rw h (step B e τ hτ hinv l j 𝟘 (c - 𝟙) 𝟙 c z3 (z1 c)))
+          (λ h. rw h (step B e τ hτ hinv l j 𝟙 (c - 𝟙) (#⟨ ZMod 3 ⟩ 2) c z4 (z1 c)
+                      ∙ step B e τ hτ hinv l j 𝟘 (c - #⟨ ZMod 3 ⟩ 2) 𝟙 (c - 𝟙) z3 (z2 c))))
+
+  pub inner : (m : ZMod 3) (i j : Fin 33) (c : ZMod 3)
+      → ∑ (λ (l : Fin 33). ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (l, m)) * ⇓ B (⟦ e ⟧ (l, m)) (⟦ e ⟧ (j, c)))
+        ≡ ⇓ (blk B e m *ₘ blk B e (c - m)) i j
+  inner m i j c =
+      ap (λ g. ∑ g) (fun_ext (λ l.
+          ap (λ x. ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (l, m)) * x) (shift m l j c)
+          ∙ sym (ap₂ ◌*◌ (blk_apply B e m i l) (blk_apply B e (c - m) l j))))
+      ∙ sym (Matrix.mul_apply {M = blk B e m} {N = blk B e (c - m)} {i = i} {k = j})
+
+  pub BB_entry : (i j : Fin 33) (c : ZMod 3)
+      → ⇓ (B *ₘ B) (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c))
+        ≡ ⇓ (blk B e 𝟘 *ₘ blk B e (c - 𝟘)) i j + ⇓ (blk B e 𝟙 *ₘ blk B e (c - 𝟙)) i j
+          + ⇓ (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e (c - #⟨ ZMod 3 ⟩ 2)) i j
+  BB_entry i j c =
+      Matrix.mul_apply {M = B} {N = B} {i = ⟦ e ⟧ (i, 𝟘)} {k = ⟦ e ⟧ (j, c)}
+      ∙ sym (Equiv.sum-comp e (λ w. ⇓ B (⟦ e ⟧ (i, 𝟘)) w * ⇓ B w (⟦ e ⟧ (j, c))))
+      ∙ Fintype.sum-prod-type_right (λ (p : Fin 33 × ZMod 3). ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ p) * ⇓ B (⟦ e ⟧ p) (⟦ e ⟧ (j, c)))
+      ∙ sum3 (λ m. ∑ λ (l : Fin 33). ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (l, m)) * ⇓ B (⟦ e ⟧ (l, m)) (⟦ e ⟧ (j, c)))
+      ∙ ap₂ ◌+◌ (ap₂ ◌+◌ (inner 𝟘 i j c) (inner 𝟙 i j c)) (inner (#⟨ ZMod 3 ⟩ 2) i j c)
+
+pub z10 : ◌≢◌ {A = ZMod 3} 𝟙 𝟘
+z10 = by_decide (unfold computes in refl)
+pub z20 : ◌≢◌ {A = ZMod 3} (#⟨ ZMod 3 ⟩ 2) 𝟘
+z20 = by_decide (unfold computes in refl)
+
+pub s00 : ◌≡◌ {A = ZMod 3} (𝟘 - 𝟘) 𝟘
+s00 = by_decide (unfold computes in refl)
+pub s01 : ◌≡◌ {A = ZMod 3} (𝟘 - 𝟙) (#⟨ ZMod 3 ⟩ 2)
+s01 = by_decide (unfold computes in refl)
+pub s02 : ◌≡◌ {A = ZMod 3} (𝟘 - #⟨ ZMod 3 ⟩ 2) 𝟙
+s02 = by_decide (unfold computes in refl)
+pub s10 : ◌≡◌ {A = ZMod 3} (𝟙 - 𝟘) 𝟙
+s10 = by_decide (unfold computes in refl)
+pub s11 : ◌≡◌ {A = ZMod 3} (𝟙 - 𝟙) 𝟘
+s11 = by_decide (unfold computes in refl)
+pub s12 : ◌≡◌ {A = ZMod 3} (𝟙 - #⟨ ZMod 3 ⟩ 2) (#⟨ ZMod 3 ⟩ 2)
+s12 = by_decide (unfold computes in refl)
+pub s20 : ◌≡◌ {A = ZMod 3} (#⟨ ZMod 3 ⟩ 2 - 𝟘) (#⟨ ZMod 3 ⟩ 2)
+s20 = by_decide (unfold computes in refl)
+pub s21 : ◌≡◌ {A = ZMod 3} (#⟨ ZMod 3 ⟩ 2 - 𝟙) 𝟙
+s21 = by_decide (unfold computes in refl)
+pub s22 : ◌≡◌ {A = ZMod 3} (#⟨ ZMod 3 ⟩ 2 - #⟨ ZMod 3 ⟩ 2) 𝟘
+s22 = by_decide (unfold computes in refl)
+
+mod _ (n : ℕ) where
+  pub rhs_a : (X : Matrix (Fin n) (Fin n) ℤ) (i j : Fin n)
+      → ⇓ (#⟨ ℤ ⟩ 12 • 𝟙 - X + #⟨ ℤ ⟩ 2 • matJ n) i j
+        ≡ #⟨ ℤ ⟩ 12 * ⇓ (𝟙 {α = Matrix (Fin n) (Fin n) ℤ}) i j - ⇓ X i j + #⟨ ℤ ⟩ 2
+  rhs_a X i j =
+      Matrix.add_apply _ _ i j
+      ∙ ap₂ ◌+◌ (Matrix.sub_apply _ _ i j ∙ ap₂ ◌-◌ (Matrix.smul_apply {β = ℤ} _ _ i j ∙ smul-eq-mul _ _) refl)
+          (Matrix.smul_apply {β = ℤ} _ _ i j ∙ smul-eq-mul _ _ ∙ ap (λ x. #⟨ ℤ ⟩ 2 * x) (Matrix.of_apply _ i j) ∙ int-mul-one _)
+
+  pub rhs_b : (X : Matrix (Fin n) (Fin n) ℤ) (i j : Fin n)
+      → ⇓ (- X + #⟨ ℤ ⟩ 2 • matJ n) i j ≡ - ⇓ X i j + #⟨ ℤ ⟩ 2
+  rhs_b X i j =
+      Matrix.add_apply _ _ i j
+      ∙ ap₂ ◌+◌ (Matrix.neg_apply _ i j)
+          (Matrix.smul_apply {β = ℤ} _ _ i j ∙ smul-eq-mul _ _ ∙ ap (λ x. #⟨ ℤ ⟩ 2 * x) (Matrix.of_apply _ i j) ∙ int-mul-one _)
+
+mod _ (B : Matrix (Fin 99) (Fin 99) ℤ) (e : (Fin 33 × ZMod 3) ≃ Fin 99) where
+  pub e_inj : (p q : Fin 33 × ZMod 3) → ⟦ e ⟧ p ≡ ⟦ e ⟧ q → p ≡ q
+  e_inj p q h = sym (Equiv.symm_apply_apply e p) ∙ ap (λ x. ⟦ Equiv.symm e ⟧ x) h ∙ Equiv.symm_apply_apply e q
+
+  pub one0 : (i j : Fin 33)
+      → ⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, 𝟘))
+        ≡ ⇓ (𝟙 {α = Matrix (Fin 33) (Fin 33) ℤ}) i j
+  one0 i j =
+      or_elim (eq-or-ne i j)
+        (λ h. rw h (Matrix.one_apply_eq _ ∙ sym (Matrix.one_apply_eq _)))
+        (λ n. Matrix.one_apply_ne (λ p. n (ap (λ x. x.0) (e_inj _ _ p))) ∙ sym (Matrix.one_apply_ne n))
+
+  pub one_ne : (i j : Fin 33) (c : ZMod 3) → c ≢ 𝟘
+      → ⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c)) ≡ 𝟘
+  one_ne i j c hc = Matrix.one_apply_ne (λ p. hc (sym (ap (λ x. x.1) (e_inj _ _ p))))
+
+  pub BBrhs : (hB2 : B *ₘ B ≡ #⟨ ℤ ⟩ 12 • 𝟙 - B + #⟨ ℤ ⟩ 2 • matJ 99) (i j : Fin 33) (c : ZMod 3)
+      → ⇓ (B *ₘ B) (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c))
+        ≡ #⟨ ℤ ⟩ 12 * ⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c))
+          - ⇓ (blk B e c) i j + #⟨ ℤ ⟩ 2
+  BBrhs hB2 i j c =
+      ap (λ X. ⇓ X (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c))) hB2
+      ∙ rhs_a 99 B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c))
+      ∙ ap (λ x. #⟨ ℤ ⟩ 12 * ⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c)) - x + #⟨ ℤ ⟩ 2) (sym (blk_apply B e c i j))
+
+mod _ (B : Matrix (Fin 99) (Fin 99) ℤ) (e : (Fin 33 × ZMod 3) ≃ Fin 99) (τ : Fin 99 → Fin 99)
+    (hτ : (i : Fin 33) (k : ZMod 3) → τ (⟦ e ⟧ (i, k)) ≡ ⟦ e ⟧ (i, k + 𝟙))
+    (hinv : (u v : Fin 99) → ⇓ B (τ u) (τ v) ≡ ⇓ B u v) where
+  pub symm_entry : B ᵀ ≡ B → (u v : Fin 99) → ⇓ B u v ≡ ⇓ B v u
+  symm_entry hsym u v = sym (ap (λ X. ⇓ X u v) hsym) ∙ Matrix.transpose_apply B u v
+
+  pub blocks_s0 : B ᵀ ≡ B → blk B e 𝟘 ᵀ ≡ blk B e 𝟘
+  blocks_s0 hsym = Matrix.ext (λ i j.
+      Matrix.transpose_apply (blk B e 𝟘) i j ∙ blk_apply B e 𝟘 j i
+      ∙ symm_entry hsym (⟦ e ⟧ (j, 𝟘)) (⟦ e ⟧ (i, 𝟘)) ∙ sym (blk_apply B e 𝟘 i j))
+
+  pub blocks_s1 : B ᵀ ≡ B → blk B e 𝟙 ᵀ ≡ blk B e (#⟨ ZMod 3 ⟩ 2)
+  blocks_s1 hsym = Matrix.ext (λ i j.
+      Matrix.transpose_apply (blk B e 𝟙) i j ∙ blk_apply B e 𝟙 j i
+      ∙ symm_entry hsym (⟦ e ⟧ (j, 𝟘)) (⟦ e ⟧ (i, 𝟙))
+      ∙ shift B e τ hτ hinv 𝟙 i j 𝟘
+      ∙ ap (λ x. ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, x))) s01
+      ∙ sym (blk_apply B e (#⟨ ZMod 3 ⟩ 2) i j))
+
+  pub BB0 : (i j : Fin 33) → ⇓ (B *ₘ B) (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, 𝟘))
+      ≡ ⇓ (blk B e 𝟘 *ₘ blk B e 𝟘) i j + ⇓ (blk B e 𝟙 *ₘ blk B e (#⟨ ZMod 3 ⟩ 2)) i j + ⇓ (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e 𝟙) i j
+  BB0 i j = BB_entry B e τ hτ hinv i j 𝟘
+      ∙ ap₂ ◌+◌ (ap₂ ◌+◌ (ap (λ x. ⇓ (blk B e 𝟘 *ₘ blk B e x) i j) s00) (ap (λ x. ⇓ (blk B e 𝟙 *ₘ blk B e x) i j) s01))
+          (ap (λ x. ⇓ (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e x) i j) s02)
+
+  pub BB1 : (i j : Fin 33) → ⇓ (B *ₘ B) (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, 𝟙))
+      ≡ ⇓ (blk B e 𝟘 *ₘ blk B e 𝟙) i j + ⇓ (blk B e 𝟙 *ₘ blk B e 𝟘) i j + ⇓ (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e (#⟨ ZMod 3 ⟩ 2)) i j
+  BB1 i j = BB_entry B e τ hτ hinv i j 𝟙
+      ∙ ap₂ ◌+◌ (ap₂ ◌+◌ (ap (λ x. ⇓ (blk B e 𝟘 *ₘ blk B e x) i j) s10) (ap (λ x. ⇓ (blk B e 𝟙 *ₘ blk B e x) i j) s11))
+          (ap (λ x. ⇓ (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e x) i j) s12)
+
+  pub BB2 : (i j : Fin 33) → ⇓ (B *ₘ B) (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, #⟨ ZMod 3 ⟩ 2))
+      ≡ ⇓ (blk B e 𝟘 *ₘ blk B e (#⟨ ZMod 3 ⟩ 2)) i j + ⇓ (blk B e 𝟙 *ₘ blk B e 𝟙) i j + ⇓ (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e 𝟘) i j
+  BB2 i j = BB_entry B e τ hτ hinv i j (#⟨ ZMod 3 ⟩ 2)
+      ∙ ap₂ ◌+◌ (ap₂ ◌+◌ (ap (λ x. ⇓ (blk B e 𝟘 *ₘ blk B e x) i j) s20) (ap (λ x. ⇓ (blk B e 𝟙 *ₘ blk B e x) i j) s21))
+          (ap (λ x. ⇓ (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e x) i j) s22)
+
+  pub blocks_c0 : (hB2 : B *ₘ B ≡ #⟨ ℤ ⟩ 12 • 𝟙 - B + #⟨ ℤ ⟩ 2 • matJ 99)
+      → blk B e 𝟘 *ₘ blk B e 𝟘 + blk B e 𝟙 *ₘ blk B e (#⟨ ZMod 3 ⟩ 2) + blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e 𝟙
+        ≡ #⟨ ℤ ⟩ 12 • 𝟙 - blk B e 𝟘 + #⟨ ℤ ⟩ 2 • matJ 33
+  blocks_c0 hB2 = Matrix.ext (λ i j.
+      let h1 = BB0 i j in
+      let h2 = BBrhs B e hB2 i j 𝟘 in
+      let h3 = one0 B e i j in
+      let a1 = Matrix.add_apply (blk B e 𝟘 *ₘ blk B e 𝟘 + blk B e 𝟙 *ₘ blk B e (#⟨ ZMod 3 ⟩ 2)) (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e 𝟙) i j in
+      let a2 = Matrix.add_apply (blk B e 𝟘 *ₘ blk B e 𝟘) (blk B e 𝟙 *ₘ blk B e (#⟨ ZMod 3 ⟩ 2)) i j in
+      let r = rhs_a 33 (blk B e 𝟘) i j in
+      omega (all_arith, h1, h2, h3, a1, a2, r))
+
+  pub blocks_c1 : (hB2 : B *ₘ B ≡ #⟨ ℤ ⟩ 12 • 𝟙 - B + #⟨ ℤ ⟩ 2 • matJ 99)
+      → blk B e 𝟘 *ₘ blk B e 𝟙 + blk B e 𝟙 *ₘ blk B e 𝟘 + blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e (#⟨ ZMod 3 ⟩ 2)
+        ≡ - blk B e 𝟙 + #⟨ ℤ ⟩ 2 • matJ 33
+  blocks_c1 hB2 = Matrix.ext (λ i j.
+      let h1 = BB1 i j in
+      let h2 = BBrhs B e hB2 i j 𝟙 in
+      let h3 = one_ne B e i j 𝟙 z10 in
+      let a1 = Matrix.add_apply (blk B e 𝟘 *ₘ blk B e 𝟙 + blk B e 𝟙 *ₘ blk B e 𝟘) (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e (#⟨ ZMod 3 ⟩ 2)) i j in
+      let a2 = Matrix.add_apply (blk B e 𝟘 *ₘ blk B e 𝟙) (blk B e 𝟙 *ₘ blk B e 𝟘) i j in
+      let r = rhs_b 33 (blk B e 𝟙) i j in
+      omega (all_arith, h1, h2, h3, a1, a2, r))
+
+  pub blocks_c2 : (hB2 : B *ₘ B ≡ #⟨ ℤ ⟩ 12 • 𝟙 - B + #⟨ ℤ ⟩ 2 • matJ 99)
+      → blk B e 𝟘 *ₘ blk B e (#⟨ ZMod 3 ⟩ 2) + blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e 𝟘 + blk B e 𝟙 *ₘ blk B e 𝟙
+        ≡ - blk B e (#⟨ ZMod 3 ⟩ 2) + #⟨ ℤ ⟩ 2 • matJ 33
+  blocks_c2 hB2 = Matrix.ext (λ i j.
+      let h1 = BB2 i j in
+      let h2 = BBrhs B e hB2 i j (#⟨ ZMod 3 ⟩ 2) in
+      let h3 = one_ne B e i j (#⟨ ZMod 3 ⟩ 2) z20 in
+      let a1 = Matrix.add_apply (blk B e 𝟘 *ₘ blk B e (#⟨ ZMod 3 ⟩ 2) + blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e 𝟘) (blk B e 𝟙 *ₘ blk B e 𝟙) i j in
+      let a2 = Matrix.add_apply (blk B e 𝟘 *ₘ blk B e (#⟨ ZMod 3 ⟩ 2)) (blk B e (#⟨ ZMod 3 ⟩ 2) *ₘ blk B e 𝟘) i j in
+      let r = rhs_b 33 (blk B e (#⟨ ZMod 3 ⟩ 2)) i j in
+      omega (all_arith, h1, h2, h3, a1, a2, r))
+
+mod _ (n : ℕ) where
+  pub smul_ones : (c : ℤ) (i : Fin n) → (c • ones n) i ≡ c
+  smul_ones c i = Pi.smul_apply c (ones n) i ∙ smul-eq-mul c 𝟙 ∙ int-mul-one c
+
+  pub split3 : (f g h : Fin n → ℤ) → ∑ (λ j. f j + g j + h j) ≡ ∑ f + ∑ g + ∑ h
+  split3 f g h =
+      Finset.sum-add_distrib {s = Finset.univ} {f = λ j. f j + g j} {g = h}
+      ∙ ap (λ x. x + ∑ h) (Finset.sum-add_distrib {s = Finset.univ} {f = f} {g = g})
+
+mod _ (n m : ℕ) where
+  pub mv_apply : (M : Matrix (Fin n) (Fin m) ℤ) (v : Fin m → ℤ) (i : Fin n)
+      → (M *ᵥ v) i ≡ ∑ (λ (j : Fin m). ⇓ M i j * v j)
+  unfolding Matrix.mul_vec dot_product Matrix.unwrap
+  mv_apply M v i = refl
+
+mod _ (B : Matrix (Fin 99) (Fin 99) ℤ) (e : (Fin 33 × ZMod 3) ≃ Fin 99) (τ : Fin 99 → Fin 99)
+    (hτ : (i : Fin 33) (k : ZMod 3) → τ (⟦ e ⟧ (i, k)) ≡ ⟦ e ⟧ (i, k + 𝟙))
+    (hinv : (u v : Fin 99) → ⇓ B (τ u) (τ v) ≡ ⇓ B u v) where
+  pub dsum : (i : Fin 33)
+      → ∑ (λ (w : Fin 99). ⇓ B (⟦ e ⟧ (i, 𝟘)) w)
+        ≡ ∑ (λ (j : Fin 33). ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, 𝟘))) + ∑ (λ (j : Fin 33). ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, 𝟙)))
+          + ∑ (λ (j : Fin 33). ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, #⟨ ZMod 3 ⟩ 2)))
+  dsum i =
+      sym (Equiv.sum-comp e (λ w. ⇓ B (⟦ e ⟧ (i, 𝟘)) w))
+      ∙ Fintype.sum-prod-type_right (λ (p : Fin 33 × ZMod 3). ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ p))
+      ∙ sum3 (λ m. ∑ λ (l : Fin 33). ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (l, m)))
+
+  pub rowentry : (i j : Fin 33)
+      → ⇓ (blk B e 𝟘 + blk B e 𝟙 + blk B e (#⟨ ZMod 3 ⟩ 2)) i j * 𝟙
+        ≡ ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, 𝟘)) + ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, 𝟙)) + ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, #⟨ ZMod 3 ⟩ 2))
+  rowentry i j =
+      omega (all_arith, Matrix.add_apply (blk B e 𝟘 + blk B e 𝟙) (blk B e (#⟨ ZMod 3 ⟩ 2)) i j,
+        Matrix.add_apply (blk B e 𝟘) (blk B e 𝟙) i j, blk_apply B e 𝟘 i j, blk_apply B e 𝟙 i j,
+        blk_apply B e (#⟨ ZMod 3 ⟩ 2) i j)
+
+  pub blocks_d : B *ᵥ ones 99 ≡ #⟨ ℤ ⟩ 14 • ones 99
+      → (blk B e 𝟘 + blk B e 𝟙 + blk B e (#⟨ ZMod 3 ⟩ 2)) *ᵥ ones 33 ≡ #⟨ ℤ ⟩ 14 • ones 33
+  blocks_d hd = fun_ext (λ i.
+      mv_apply 33 33 (blk B e 𝟘 + blk B e 𝟙 + blk B e (#⟨ ZMod 3 ⟩ 2)) (ones 33) i
+      ∙ ap (λ g. ∑ g) (fun_ext (λ j. rowentry i j))
+      ∙ split3 33 (λ j. ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, 𝟘))) (λ j. ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, 𝟙))) (λ j. ⇓ B (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, #⟨ ZMod 3 ⟩ 2)))
+      ∙ sym (dsum i)
+      ∙ ap (λ g. ∑ g) (fun_ext (λ w. sym (int-mul-one (⇓ B (⟦ e ⟧ (i, 𝟘)) w))))
+      ∙ sym (mv_apply 99 99 B (ones 99) (⟦ e ⟧ (i, 𝟘)))
+      ∙ ap (λ f. f (⟦ e ⟧ (i, 𝟘))) hd
+      ∙ smul_ones 99 (#⟨ ℤ ⟩ 14) (⟦ e ⟧ (i, 𝟘))
+      ∙ sym (smul_ones 33 (#⟨ ℤ ⟩ 14) i))
+
+mod _ (n : ℕ) (B C : Matrix (Fin n) (Fin n) ℤ) where
+  pub sq_entry : (k l m : ℕ) → B *ₘ B ≡ ◌•◌ {M = ℕ} k 𝟙 + ◌•◌ {M = ℕ} l B + ◌•◌ {M = ℕ} m C → (u v : Fin n)
+      → ⇓ (B *ₘ B) u v ≡ ◌•◌ {M = ℕ} k (⇓ (𝟙 {α = Matrix (Fin n) (Fin n) ℤ}) u v) + ◌•◌ {M = ℕ} l (⇓ B u v) + ◌•◌ {M = ℕ} m (⇓ C u v)
+  unfolding mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.Logic.Equiv.Defs.Equiv.refl Matrix.of
+  sq_entry k l m h u v = ap (λ X. ⇓ X u v) h
+
+mod _ (B C : Matrix (Fin 99) (Fin 99) ℤ) where
+  pub srg_gen : B *ₘ B ≡ ◌•◌ {M = ℕ} 14 𝟙 + ◌•◌ {M = ℕ} 1 B + ◌•◌ {M = ℕ} 2 C
+      → ((u v : Fin 99)
+          → (⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) u v ≡ 𝟙 × ⇓ B u v ≡ 𝟘 × ⇓ C u v ≡ 𝟘)
+            ∨₁ ((⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) u v ≡ 𝟘 × ⇓ B u v ≡ 𝟙 × ⇓ C u v ≡ 𝟘)
+              ∨₁ (⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) u v ≡ 𝟘 × ⇓ B u v ≡ 𝟘 × ⇓ C u v ≡ 𝟙)))
+      → B *ₘ B ≡ #⟨ ℤ ⟩ 12 • 𝟙 - B + #⟨ ℤ ⟩ 2 • matJ 99
+  srg_gen hM htri = Matrix.ext (λ u v.
+      let e1 = sq_entry 99 B C 14 1 2 hM u v in
+      let r = rhs_a 99 B u v in
+      let n14 = nsmul-eq-mul {α = ℤ} 14 (⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) u v) in
+      let n1 = nsmul-eq-mul {α = ℤ} 1 (⇓ B u v) in
+      let n2 = nsmul-eq-mul {α = ℤ} 2 (⇓ C u v) in
+      or_elim (htri u v)
+        (λ t. omega (all_arith, e1, r, n14, n1, n2, t.0, t.1, t.2))
+        (λ t'. or_elim t'
+          (λ t. omega (all_arith, e1, r, n14, n1, n2, t.0, t.1, t.2))
+          (λ t. omega (all_arith, e1, r, n14, n1, n2, t.0, t.1, t.2))))
+
+abbrev pub Bm : (G : SimpleGraph (Fin 99)) ⦃dG : DecidableRel G.Adj⦄ → Matrix (Fin 99) (Fin 99) ℤ
+Bm G = SimpleGraph.adj_matrix ℤ G
+
+mod _ (H : SimpleGraph (Fin 99)) ⦃dH : DecidableRel H.Adj⦄ where
+  pub entB1 : (u v : Fin 99) → El (H.Adj u v) → ⇓ (Bm H) u v ≡ 𝟙
+  entB1 u v a = SimpleGraph.adj_matrix_apply H u v ∙ ite-eq_left a {e = 𝟘 {α = ℤ}}
+
+  pub entB0 : (u v : Fin 99) → ¬ El (H.Adj u v) → ⇓ (Bm H) u v ≡ 𝟘
+  entB0 u v a = SimpleGraph.adj_matrix_apply H u v ∙ ite-eq_right a {t = 𝟙 {α = ℤ}}
+
+mod _ {G : SimpleGraph (Fin 99)} ⦃dG : DecidableRel G.Adj⦄ (C : Matrix (Fin 99) (Fin 99) ℤ)
+    (hC1 : (u v : Fin 99) → El ((G ᶜ).Adj u v) → ⇓ C u v ≡ 𝟙)
+    (hC0 : (u v : Fin 99) → ¬ El ((G ᶜ).Adj u v) → ⇓ C u v ≡ 𝟘) where
+  pub tri : (u v : Fin 99)
+      → (⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) u v ≡ 𝟙 × ⇓ (Bm G) u v ≡ 𝟘 × ⇓ C u v ≡ 𝟘)
+        ∨₁ ((⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) u v ≡ 𝟘 × ⇓ (Bm G) u v ≡ 𝟙 × ⇓ C u v ≡ 𝟘)
+          ∨₁ (⇓ (𝟙 {α = Matrix (Fin 99) (Fin 99) ℤ}) u v ≡ 𝟘 × ⇓ (Bm G) u v ≡ 𝟘 × ⇓ C u v ≡ 𝟙))
+  tri u v =
+      or_elim (eq-or-ne u v)
+        (λ e. rw e (or_inl (Matrix.one_apply_eq v, entB0 G v v (λ c. SimpleGraph.irrefl G {v = v} (dec c)),
+                    hC0 v v (λ c. ((SimpleGraph.compl-Adj G v v).0 c).0 refl))))
+        (λ ne. by_em (El (G.Adj u v))
+          (λ a. or_inr (or_inl (Matrix.one_apply_ne ne, entB1 G u v a, hC0 u v (λ c. ((SimpleGraph.compl-Adj G u v).0 c).1 a))))
+          (λ na. or_inr (or_inr (Matrix.one_apply_ne ne, entB0 G u v na, hC1 u v ((SimpleGraph.compl-Adj G u v).1 (ne, na))))))
+
+mod _ {G : SimpleGraph (Fin 99)} ⦃dG : DecidableRel G.Adj⦄ where
+  pub srg_sq : SimpleGraph.IsSrgWith G 99 14 1 2
+      → Bm G *ₘ Bm G
+        ≡ #⟨ ℤ ⟩ 12 • 𝟙 - Bm G + #⟨ ℤ ⟩ 2 • matJ 99
+  srg_sq h =
+      srg_gen (Bm G) _
+        (sym (pow-two ⦃mM = Semiring-to_monoid {α = Matrix (Fin 99) (Fin 99) ℤ} ⦃i = Matrix.semiring⦄⦄ (Bm G)) ∙ SimpleGraph.IsSrgWith.Matrix-eq {α = ℤ} h)
+        (tri _ (λ u v a. SimpleGraph.adj_matrix_apply (G ᶜ) ⦃dG = _⦄ u v ⦃zeroα = _⦄ ⦃oneα = _⦄ ∙ ite-eq_left a {e = 𝟘 {α = ℤ}})
+               (λ u v a. SimpleGraph.adj_matrix_apply (G ᶜ) ⦃dG = _⦄ u v ⦃zeroα = _⦄ ⦃oneα = _⦄ ∙ ite-eq_right a {t = 𝟙 {α = ℤ}}))
+
+  pub srg_deg : SimpleGraph.IsSrgWith G 99 14 1 2
+      → Bm G *ᵥ ones 99 ≡ #⟨ ℤ ⟩ 14 • ones 99
+  unfolding mathlib.Core.Prelude.Function.const
+  srg_deg h = fun_ext (λ v.
+      SimpleGraph.adj_matrix-mul_vec-const_apply_of_regular {a = 𝟙 {α = ℤ}} (SimpleGraph.IsSrgWith.regular h) {v = v}
+      ∙ omega all_arith
+      ∙ sym (smul_ones 99 (#⟨ ℤ ⟩ 14) v))
+
+  pub srg_inv : (σ : G ≃g G) (u v : Fin 99)
+      → ⇓ (Bm G) (⟦ σ ⟧ u) (⟦ σ ⟧ v) ≡ ⇓ (Bm G) u v
+  srg_inv σ u v =
+      by_em (El (G.Adj u v))
+        (λ a. entB1 G (⟦ σ ⟧ u) (⟦ σ ⟧ v) ((SimpleGraph.Iso.map-Adj_iff σ).1 a) ∙ sym (entB1 G u v a))
+        (λ na. entB0 G (⟦ σ ⟧ u) (⟦ σ ⟧ v) (λ c. na ((SimpleGraph.Iso.map-Adj_iff σ).0 c)) ∙ sym (entB0 G u v na))
+
+abbrev pub Ablk : (G : SimpleGraph (Fin 99)) ⦃dG : DecidableRel G.Adj⦄ → ((Fin 33 × ZMod 3) ≃ Fin 99) → ZMod 3
+    → Matrix (Fin 33) (Fin 33) ℤ
+Ablk G e c = Matrix.of· (λ (i j : Fin 33). if G.Adj (⟦ e ⟧ (i, 𝟘)) (⟦ e ⟧ (j, c)) then 𝟙 else 𝟘)
+
+pub Ablk_eq : (G : SimpleGraph (Fin 99)) ⦃dG : DecidableRel G.Adj⦄ (e : (Fin 33 × ZMod 3) ≃ Fin 99) (c : ZMod 3)
+    → Ablk G e c ≡ blk (Bm G) e c
+Ablk_eq G e c = Matrix.ext (λ i j.
+    Matrix.of_apply _ i j ∙ sym (blk_apply (Bm G) e c i j ∙ SimpleGraph.adj_matrix_apply G _ _))
+
+pub graph_blocks : {G : SimpleGraph (Fin 99)} ⦃dG : DecidableRel G.Adj⦄ → SimpleGraph.IsSrgWith G 99 14 1 2
+    → (σ : G ≃g G) (e : (Fin 33 × ZMod 3) ≃ Fin 99)
+    → ((i : Fin 33) (k : ZMod 3) → ⟦ σ ⟧ (⟦ e ⟧ (i, k)) ≡ ⟦ e ⟧ (i, k + 𝟙))
+    → (Ablk G e 𝟘 ᵀ ≡ Ablk G e 𝟘)
+      × (Ablk G e 𝟙 ᵀ ≡ Ablk G e (#⟨ ZMod 3 ⟩ 2))
+      × (Ablk G e 𝟘 *ₘ Ablk G e 𝟘 + Ablk G e 𝟙 *ₘ Ablk G e (#⟨ ZMod 3 ⟩ 2) + Ablk G e (#⟨ ZMod 3 ⟩ 2) *ₘ Ablk G e 𝟙
+          ≡ #⟨ ℤ ⟩ 12 • 𝟙 - Ablk G e 𝟘 + #⟨ ℤ ⟩ 2 • matJ 33)
+      × (Ablk G e 𝟘 *ₘ Ablk G e 𝟙 + Ablk G e 𝟙 *ₘ Ablk G e 𝟘 + Ablk G e (#⟨ ZMod 3 ⟩ 2) *ₘ Ablk G e (#⟨ ZMod 3 ⟩ 2)
+          ≡ - Ablk G e 𝟙 + #⟨ ℤ ⟩ 2 • matJ 33)
+      × (Ablk G e 𝟘 *ₘ Ablk G e (#⟨ ZMod 3 ⟩ 2) + Ablk G e (#⟨ ZMod 3 ⟩ 2) *ₘ Ablk G e 𝟘 + Ablk G e 𝟙 *ₘ Ablk G e 𝟙
+          ≡ - Ablk G e (#⟨ ZMod 3 ⟩ 2) + #⟨ ℤ ⟩ 2 • matJ 33)
+      × ((Ablk G e 𝟘 + Ablk G e 𝟙 + Ablk G e (#⟨ ZMod 3 ⟩ 2)) *ᵥ ones 33 ≡ #⟨ ℤ ⟩ 14 • ones 33)
+graph_blocks {G} h σ e hσ =
+    rw (Ablk_eq G e 𝟘, Ablk_eq G e 𝟙, Ablk_eq G e (#⟨ ZMod 3 ⟩ 2))
+      (blocks_s0 (Bm G) e (λ u. ⟦ σ ⟧ u) hσ (srg_inv σ) (SimpleGraph.transpose-adj_matrix G ⦃zeroα = _⦄ ⦃oneα = _⦄),
+       blocks_s1 (Bm G) e (λ u. ⟦ σ ⟧ u) hσ (srg_inv σ) (SimpleGraph.transpose-adj_matrix G ⦃zeroα = _⦄ ⦃oneα = _⦄),
+       blocks_c0 (Bm G) e (λ u. ⟦ σ ⟧ u) hσ (srg_inv σ) (srg_sq h),
+       blocks_c1 (Bm G) e (λ u. ⟦ σ ⟧ u) hσ (srg_inv σ) (srg_sq h),
+       blocks_c2 (Bm G) e (λ u. ⟦ σ ⟧ u) hσ (srg_inv σ) (srg_sq h),
+       blocks_d (Bm G) e (λ u. ⟦ σ ⟧ u) hσ (srg_inv σ) (srg_deg h))

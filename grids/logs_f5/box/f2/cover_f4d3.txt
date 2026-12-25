@@ -1,0 +1,25 @@
+A k=14 GL=4 v=99 solver=cadical153 flags=als mode=cover units=[]: free pairs 2682 of 4851, vars 1451208, clauses 4395978+1681, build 5s
+RESULT cover of 3456 cubes: covered (UNSAT) 34.0s
+	Command being timed: "timeout 12334 /home/ubuntu/venv/bin/python -u f7.py 14 cadical153 als cover f4b_d3.txt"
+	User time (seconds): 37.15
+	System time (seconds): 1.65
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:38.81
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1179016
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 817141
+	Voluntary context switches: 3
+	Involuntary context switches: 62
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,1 @@
+deep seed 204 case 0 seeds 2 cube 49 block 5 orbits [29, 6, 13, 18, 4] ntypes [12, 12, 1053, 12, 1273] myS 0 myW 0 engine [0, 0] levelsW [1, 7, 22, 51, 0, 0] levelsS None danger 0 notes 0 tmine 10s ttotal 10s

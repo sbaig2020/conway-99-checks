@@ -1,0 +1,32 @@
+c turning on binary mode checking
+c parsing input formula with 1059224 variables and 3208500 clauses
+c finished parsing, read 132519931 bytes from proof file
+c detected empty clause; start verification via backward checking
+c 202333 of 3208500 clauses in core                            
+c 488610 of 3798755 lemmas in core using 43263038 resolution steps
+c 0 RAT lemmas in core; 460159 redundant literals in core lemmas
+s VERIFIED
+c verification time: 925.964 seconds
+	Command being timed: "/home/ubuntu/drat-trim/drat-trim cert/f5_A_al_case1.cnf cert/f5_A_al_case1.drat -t 5955"
+	User time (seconds): 924.81
+	System time (seconds): 1.28
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 15:26.12
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 576364
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 309563
+	Voluntary context switches: 1
+	Involuntary context switches: 1329
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

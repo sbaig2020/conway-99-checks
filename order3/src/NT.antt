@@ -1,0 +1,127 @@
+from mathlib.Algebra.Arithmetic.Int use ℤ↑
+from mathlib.Algebra.Arithmetic.NatCast use #◌
+from mathlib.Data.ZMod.Defs use ZMod
+from mathlib.Data.Int.ModEq use ◌≡zmod⟨◌⟩◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.SolverAdapter.Steps.Decide use by_decide, computes
+from mathlib.SolverAdapter.Calls use as_written, by_default, by_semiring, terms
+from mathlib.SolverAdapter.Steps.Omega use all_arith
+from std.Logic use ◌≢◌
+from mathlib.Prelude.Base use ℕ, ℤ, ◌%◌, ◌*◌, ◌+◌, ◌<◌, 𝟘, ◌^ₙ◌, ◌^◌, ◌≡◌, ◌∣◌, ◌⊎◌, ℕ#, suc, zero, refl, inl, inr, ap, sym, obtain, obtain₂, or_elim, ◌∙◌
+from mathlib.Algebra.Arithmetic.Nat use pow-succ, pow-zero
+from mathlib.Basic.Logic.Basic use Fact
+from mathlib.Data.Nat.PadicValNat use padic_val_nat
+from mathlib.Algebra.GroupWithZero.Basic use mul-ne-zero, pow-ne-zero, zero-pow
+from mathlib.Algebra.GroupWithZero.Defs use zero-mul
+from mathlib.NumberTheory.Padics.PadicVal.Basic use padic_val_nat-eq-zero_of_not-dvd, padic_val_nat-mul, padic_val_nat-pow, padic_val_nat-Prime-pow
+mod Fact where
+  pub from mathlib.Basic.Logic.Basic.Fact use mk
+mod Nat where
+  pub from mathlib.Data.Nat.Prime.Defs.Nat use Prime, Primeᵖ
+  pub from mathlib.Base.Nat.Laws.Nat use pow_native
+  pub from mathlib.Data.Nat.Prime.Basic.Nat use dvd-Prime-pow
+  pub from mathlib.Algebra.Arithmetic.NatGcd use dvd-mul
+  pub from mathlib.Algebra.Arithmetic.NatLemmas use mul-mod
+  pub from mathlib.Algebra.Arithmetic.NatDvd use dvd_trans
+  pub from mathlib.Algebra.Arithmetic.Nat use mul-pow
+  pub from mathlib.Data.Nat.Prime.Basic.Nat.Prime use dvd_of_dvd-pow as Prime-dvd_of_dvd-pow
+  pub from mathlib.Data.Nat.Prime.Defs.Nat.Prime use dvd-mul as Prime-dvd-mul, seven as Prime-seven, eleven as Prime-eleven
+mod Dvd where
+  pub from mathlib.Algebra.Divisibility.Basic.Dvd use intro
+
+pow7 : (a : ℕ) → ℕ# 7 ^ₙ a % 3 ≡ 1
+pow7 zero = rw (pow-zero (ℕ# 7)) refl
+pow7 (suc a) = omega (all_arith, pow7 a, pow-succ (ℕ# 7) a)
+
+pow11 : (b : ℕ) → ((ℕ# 11 ^ₙ b % 3 ≡ 1) × (b % 2 ≡ 0)) ⊎ ((ℕ# 11 ^ₙ b % 3 ≡ 2) × (b % 2 ≡ 1))
+pow11 zero = inl (rw (pow-zero (ℕ# 11)) refl, refl)
+pow11 (suc b) = elim (pow11 b) [
+    inl (h1, h2) ↦ inr (omega (all_arith, h1, pow-succ (ℕ# 11) b), omega (all_arith, h2))
+  | inr (h1, h2) ↦ inl (omega (all_arith, h1, pow-succ (ℕ# 11) b), omega (all_arith, h2)) ]
+
+instance p11 : Fact (Nat.Primeᵖ 11)
+p11 = Fact.mk Nat.Prime-eleven
+
+val_even : (n m T G : ℕ) → ¬◌ (11 ∣ m) → m ≢ 0 → ¬◌ (11 ∣ G) → G ≢ 0 → ℕ# 11 ^ₙ n * m ≡ T ^ₙ 2 * G → n % 2 ≡ 0
+val_even n m T G h1 h2 h3 h4 e =
+    let pn : ℕ# 11 ^ₙ n ≢ 0 = pow-ne-zero n (omega all_arith) in
+    let hm : ℕ# 11 ^ₙ n * m ≢ 0 = mul-ne-zero pn h2 in
+    let tn : T ≢ 0 = λ t0. hm (rw (e, t0, zero-pow {M₀ = ℕ} (omega all_arith), zero-mul) refl) in
+    let l : padic_val_nat 11 (ℕ# 11 ^ₙ n * m) ≡ n = rw (padic_val_nat-mul pn h2, padic_val_nat-Prime-pow n, padic_val_nat-eq-zero_of_not-dvd h1) (omega all_arith) in
+    let r : padic_val_nat 11 (T ^ₙ 2 * G) ≡ 2 * padic_val_nat 11 T = rw (padic_val_nat-mul (pow-ne-zero 2 tn) h4, padic_val_nat-pow T 2, padic_val_nat-eq-zero_of_not-dvd h3) (omega all_arith) in
+    omega (all_arith, l, r, ap (padic_val_nat 11) e)
+
+core7 : (D K r : ℕ) → D * K ≡ ℕ# 7 ^ₙ r → D % 3 ≡ 1
+core7 D K r e = obtain ((Nat.dvd-Prime-pow Nat.Prime-seven).0 (Dvd.intro K e)) λ i hi. rw hi.1 (pow7 i)
+
+core11 : (D K T G H r s : ℕ) → D * K ≡ ℕ# 77 ^ₙ r → G * H ≡ ℕ# 21 ^ₙ s → ℕ# 33 * D ≡ T ^ₙ 2 * G → D % 3 ≡ 2
+core11 D K T G H r s e1 e2 e3 =
+    let hD : D ∣ ℕ# 7 ^ₙ r * ℕ# 11 ^ₙ r = Dvd.intro K (rw (← Nat.mul-pow) e1) in
+    obtain₂ (Nat.dvd-mul.0 hD) λ y z h.
+    obtain ((Nat.dvd-Prime-pow Nat.Prime-seven).0 h.0) λ a ha.
+    obtain ((Nat.dvd-Prime-pow Nat.Prime-eleven).0 h.1.0) λ b hb.
+    let hDe : D ≡ ℕ# 7 ^ₙ a * ℕ# 11 ^ₙ b = rw (← h.1.1, ha.1, hb.1) refl in
+    let hGd : G ∣ ℕ# 21 ^ₙ s = Dvd.intro H e2 in
+    let h11G : ¬◌ (11 ∣ G) = λ hh. absurd (omega (all_arith, Nat.Prime-dvd_of_dvd-pow Nat.Prime-eleven (Nat.dvd_trans hh hGd))) in
+    let hG0 : G ≢ 0 = λ g0. pow-ne-zero {M₀ = ℕ} {a = ℕ# 21} s (omega all_arith) (rw (← e2, g0, zero-mul) refl) in
+    let mid : ℕ# 11 ^ₙ suc b * (ℕ# 3 * ℕ# 7 ^ₙ a) ≡ ℕ# 33 * D = rw (hDe, pow-succ (ℕ# 11) b) (by_semiring (simp as_written (reify terms)) tt) in
+    let hm11 : ¬◌ (11 ∣ ℕ# 3 * ℕ# 7 ^ₙ a) = λ hh. or_elim ((Nat.Prime-dvd-mul Nat.Prime-eleven).0 hh) (λ h3. absurd (omega (all_arith, h3))) λ h7. absurd (omega (all_arith, Nat.Prime-dvd_of_dvd-pow Nat.Prime-eleven h7)) in
+    let hm0 : ℕ# 3 * ℕ# 7 ^ₙ a ≢ 0 = mul-ne-zero (omega all_arith) (pow-ne-zero a (omega all_arith)) in
+    let ev : suc b % 2 ≡ 0 = val_even (suc b) _ T G hm11 hm0 h11G hG0 (mid ∙ e3) in
+    elim (pow11 b) [
+        inl (h1, h2) ↦ absurd (omega (all_arith, h2, ev))
+      | inr (h1, h2) ↦ rw (hDe, Nat.mul-mod, pow7 a, h1) refl ]
+
+mod ZMod where
+  pub from mathlib.Data.ZMod.Basic.ZMod use int_cast-eq-int_cast_iff
+mod Int where
+  pub from mathlib.Data.Int.ModEq.Int.ModEq use fold as ModEq-fold
+  pub from mathlib.Data.Int.Cast.Basic.Int use cast-of_nat
+  unfoldable pub from mathlib.Base.Int.Int use computes
+  pub from native.Int use nat_abs, of_nat, neg_succ, cases, nat_abs-mul, nat_abs-pow, nat_abs-of_nat, of_nat-mod
+  pub from mathlib.Core.Data.Int.DivMod.Bootstrap.Int use nat_cast-emod
+
+pub nt_d : (d t g k h : ℤ) (r s : ℕ) → 𝟘 < d → d * k ≡ # 77 ^ₙ r → g * h ≡ # 21 ^ₙ s → # 33 * d ≡ t ^ₙ 2 * g → d % # 3 ≡ # 2
+nt_d d t g k h r s hd hk hg ht =
+    Int.cases {motive = λ d. 𝟘 < d → d * k ≡ # 77 ^ₙ r → # 33 * d ≡ t ^ₙ 2 * g → d % # 3 ≡ # 2}
+      (λ D hd' hk' ht'.
+        let e1 : D * Int.nat_abs k ≡ ℕ# 77 ^ₙ r = rw Nat.pow_native (rw (Int.nat_abs-mul, Int.nat_abs-of_nat, Int.nat_abs-pow, Int.nat_abs-of_nat) at (ap Int.nat_abs hk')) in
+        let e2 : Int.nat_abs g * Int.nat_abs h ≡ ℕ# 21 ^ₙ s = rw Nat.pow_native (rw (Int.nat_abs-mul, Int.nat_abs-pow, Int.nat_abs-of_nat) at (ap Int.nat_abs hg)) in
+        let e3 : ℕ# 33 * D ≡ Int.nat_abs t ^ₙ 2 * Int.nat_abs g = rw Nat.pow_native (rw (Int.nat_abs-mul, Int.nat_abs-mul, Int.nat_abs-pow, Int.nat_abs-of_nat, Int.nat_abs-of_nat) at (ap Int.nat_abs ht')) in
+        sym (Int.nat_cast-emod D 3) ∙ ap Int.of_nat (core11 D (Int.nat_abs k) (Int.nat_abs t) (Int.nat_abs g) (Int.nat_abs h) r s e1 e2 e3))
+      (λ n hd' hk' ht'. absurd (omega (all_arith, hd'))) d hd hk ht
+
+pub nt_d' : (d k : ℤ) (r : ℕ) → 𝟘 < d → d * k ≡ # 7 ^ₙ r → d % # 3 ≡ # 1
+nt_d' d k r hd hk =
+    Int.cases {motive = λ d. 𝟘 < d → d * k ≡ # 7 ^ₙ r → d % # 3 ≡ # 1}
+      (λ D hd' hk'.
+        let e1 : D * Int.nat_abs k ≡ ℕ# 7 ^ₙ r = rw Nat.pow_native (rw (Int.nat_abs-mul, Int.nat_abs-of_nat, Int.nat_abs-pow, Int.nat_abs-of_nat) at (ap Int.nat_abs hk')) in
+        sym (Int.nat_cast-emod D 3) ∙ ap Int.of_nat (core7 D (Int.nat_abs k) r e1))
+      (λ n hd' hk'. absurd (omega (all_arith, hd'))) d hd hk
+
+two_mod : ◌≡◌ {A = ℤ} (# 2 % # 3) (# 2)
+unfolding Int.computes
+two_mod = refl
+
+pub nt_d_zmodeq : (d t g k h : ℤ) (r s : ℕ) → 𝟘 < d → d * k ≡ # 77 ^ₙ r → g * h ≡ # 21 ^ₙ s → # 33 * d ≡ t ^ₙ 2 * g → d ≡zmod⟨ # 3 ⟩ # 2
+nt_d_zmodeq d t g k h r s hd hk hg ht = Int.ModEq-fold (nt_d d t g k h r s hd hk hg ht ∙ sym two_mod)
+
+pub nt_d_zmod : (d t g k h : ℤ) (r s : ℕ) → 𝟘 < d → d * k ≡ # 77 ^ₙ r → g * h ≡ # 21 ^ₙ s → # 33 * d ≡ t ^ₙ 2 * g → ℤ↑ {R = ZMod 3} d ≡ # 2
+nt_d_zmod d t g k h r s hd hk hg ht = (ZMod.int_cast-eq-int_cast_iff d (# 2) 3).1 (nt_d_zmodeq d t g k h r s hd hk hg ht) ∙ Int.cast-of_nat 2
+
+one_mod : ◌≡◌ {A = ℤ} (# 1 % # 3) (# 1)
+unfolding Int.computes
+one_mod = refl
+
+pub nt_d'_zmodeq : (d k : ℤ) (r : ℕ) → 𝟘 < d → d * k ≡ # 7 ^ₙ r → d ≡zmod⟨ # 3 ⟩ # 1
+nt_d'_zmodeq d k r hd hk = Int.ModEq-fold (nt_d' d k r hd hk ∙ sym one_mod)
+
+pub nt_d'_zmod : (d k : ℤ) (r : ℕ) → 𝟘 < d → d * k ≡ # 7 ^ₙ r → ℤ↑ {R = ZMod 3} d ≡ # 1
+nt_d'_zmod d k r hd hk = (ZMod.int_cast-eq-int_cast_iff d (# 1) 3).1 (nt_d'_zmodeq d k r hd hk) ∙ by_decide unfold computes in refl
+
+two_ne_one : ◌≢◌ {A = ZMod 3} (# 2) (# 1)
+two_ne_one = by_decide unfold computes in refl
+
+pub nt_contra : (d d' t g k h k' : ℤ) (r s r' : ℕ) → 𝟘 < d → d * k ≡ # 77 ^ₙ r → g * h ≡ # 21 ^ₙ s → # 33 * d ≡ t ^ₙ 2 * g → 𝟘 < d' → d' * k' ≡ # 7 ^ₙ r' → ℤ↑ {R = ZMod 3} d ≡ ℤ↑ d' → ⊥
+nt_contra d d' t g k h k' r s r' hd hk hg ht hd' hk' hz =
+    two_ne_one (sym (nt_d_zmod d t g k h r s hd hk hg ht) ∙ hz ∙ nt_d'_zmod d' k' r' hd' hk')

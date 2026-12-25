@@ -1,0 +1,73 @@
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌, ◌*ᵥ◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.ConjTranspose use ◌ᴴ
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.Basic.Complex.Basic use ℂ
+from mathlib.Algebra.Ring.Defs use CommRing
+from mathlib.Algebra.Star.Basic use StarRing
+from mathlib.Algebra.Ring.Hom.Defs use ◌→+*◌
+from mathlib.Base.Notation use ⟦◌⟧
+from mathlib.Algebra.Notation.Defs use star
+from mathlib.Algebra.Star.Basic use conj
+from mathlib.Prelude.Base use Coded
+from mathlib.Analysis.Complex.Order use Complex-partial_order
+from mathlib.Analysis.Complex.Basic use Complex-rc_like
+from mathlib.Algebra.Star.Basic use is_proper_star_of_no_zero_divisors
+from mathlib.Analysis.RcLike.Basic use RcLike-to_star_ordered_ring, RcLike-to_is_strict_ordered_ring, RcLike-to_pos_mul_reflect_lt
+from mathlib.Logic.Function.Conjugate use Semiconj
+from mathlib.Algebra.Group.Hom.Defs use map-zero, map-one
+from mathlib.Prelude.Base use ℤ, Fin, ℕ, 𝟙, 𝟘, ◌<◌, ◌≡◌, ap, sym, subst, ◌∙◌
+from mathlib.Core.Data.Function use Injective
+mod Injective where
+  pub from mathlib.Core.Data.Function.Injective use fold
+mod Complex where
+  pub from mathlib.Analysis.Complex.Order.Complex use pos_iff
+mod RingHom where
+  pub from mathlib.LinearAlgebra.Matrix.Determinant.Basic.RingHom use map-det, map_matrix_apply
+mod Semiconj where
+  pub from mathlib.Logic.Function.Conjugate.Semiconj use fold
+mod Complex2 where
+  pub from mathlib.Basic.Complex.Basic.Complex use star_def
+mod Matrix where
+  pub from mathlib.Data.Matrix.Mul.Matrix use map-mul
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use map
+  pub from mathlib.Data.Matrix.Diagonal.Matrix use map-one
+  pub from mathlib.LinearAlgebra.Matrix.ConjTranspose.Matrix use conj_transpose-map
+  pub from mathlib.LinearAlgebra.Matrix.Determinant.Basic.Matrix use det
+  pub from mathlib.Data.Matrix.Mul.Matrix use mul_vec-mul_vec, one-mul_vec
+  pub from mathlib.LinearAlgebra.Matrix.ConjTranspose.Matrix use conj_transpose-eq-transpose_of_trivial
+  pub mod PosDef where
+    pub from mathlib.LinearAlgebra.Matrix.PosDef.Matrix.PosDef use det-pos, conj_transpose-mul_self
+
+pub pos_int : (n r : ℕ) (B : Matrix (Fin n) (Fin r) ℤ) (C : Matrix (Fin r) (Fin n) ℤ)
+    → C *ₘ B ≡ 𝟙 → 𝟘 < Matrix.det (B ᵀ *ₘ B)
+pos_int n r B C h =
+    let inj : Injective (B *ᵥ◌) = Injective.fold (λ x y e.
+      sym (Matrix.one-mul_vec x) ∙ sym (ap (λ M. M *ᵥ x) h) ∙ sym (Matrix.mul_vec-mul_vec x C B)
+      ∙ ap (λ v. C *ᵥ v) e ∙ Matrix.mul_vec-mul_vec y C B ∙ ap (λ M. M *ᵥ y) h ∙ Matrix.one-mul_vec y) in
+    subst (λ M. 𝟘 < Matrix.det (M *ₘ B)) (Matrix.conj_transpose-eq-transpose_of_trivial B) (Matrix.PosDef.det-pos (Matrix.PosDef.conj_transpose-mul_self B inj))
+
+pub pos_cplx : (n r : ℕ) (B : Matrix (Fin n) (Fin r) ℂ) (Cm : Matrix (Fin r) (Fin n) ℂ)
+    → Cm *ₘ B ≡ 𝟙 → (𝟘 < (Matrix.det (B ᴴ *ₘ B)).re) × ((Matrix.det (B ᴴ *ₘ B)).im ≡ 𝟘)
+pos_cplx n r B Cm h =
+    let inj : Injective (B *ᵥ◌) = Injective.fold (λ x y e.
+      sym (Matrix.one-mul_vec x) ∙ sym (ap (λ M. M *ᵥ x) h) ∙ sym (Matrix.mul_vec-mul_vec x Cm B)
+      ∙ ap (λ v. Cm *ᵥ v) e ∙ Matrix.mul_vec-mul_vec y Cm B ∙ ap (λ M. M *ᵥ y) h ∙ Matrix.one-mul_vec y) in
+    let t = Complex.pos_iff.0 (Matrix.PosDef.det-pos (Matrix.PosDef.conj_transpose-mul_self B inj)) in
+    (t.0, sym t.1)
+
+mod _ {ℓ} {E : Type ℓ} ⦃cE : Coded E⦄ ⦃cr : CommRing E⦄ ⦃sr : StarRing E⦄ (ι : E →+* ℂ) where
+  pub pos_transport : (hι : (z : E) → ⟦ ι ⟧ (star z) ≡ ⟦ conj ℂ ⟧ (⟦ ι ⟧ z))
+      (n r : ℕ) (B : Matrix (Fin n) (Fin r) E) (Cm : Matrix (Fin r) (Fin n) E)
+      → Cm *ₘ B ≡ 𝟙 → (e : E) → Matrix.det (B ᴴ *ₘ B) ≡ e
+      → (𝟘 < (⟦ ι ⟧ e).re) × ((⟦ ι ⟧ e).im ≡ 𝟘)
+  pos_transport hι n r B Cm h e he =
+    let hs : Semiconj ⟦ ι ⟧ star star = Semiconj.fold (λ z. hι z ∙ sym (ap (λ f. f (⟦ ι ⟧ z)) Complex2.star_def)) in
+    let hh : Matrix.map Cm ⟦ ι ⟧ *ₘ Matrix.map B ⟦ ι ⟧ ≡ 𝟙 =
+      sym Matrix.map-mul ∙ ap (λ M. Matrix.map M ⟦ ι ⟧) h
+      ∙ Matrix.map-one ⟦ ι ⟧ (map-zero ι) (map-one ι) in
+    let p = pos_cplx n r (Matrix.map B ⟦ ι ⟧) (Matrix.map Cm ⟦ ι ⟧) hh in
+    let d : ⟦ ι ⟧ (Matrix.det (B ᴴ *ₘ B)) ≡ Matrix.det ((Matrix.map B ⟦ ι ⟧) ᴴ *ₘ Matrix.map B ⟦ ι ⟧) =
+      RingHom.map-det ι (B ᴴ *ₘ B) ∙ ap Matrix.det (RingHom.map_matrix_apply ι (B ᴴ *ₘ B))
+      ∙ ap Matrix.det (Matrix.map-mul ∙ ap (λ M. M *ₘ Matrix.map B ⟦ ι ⟧) (Matrix.conj_transpose-map ⟦ ι ⟧ hs)) in
+    subst (λ w. 𝟘 < w.re × w.im ≡ 𝟘) (sym d ∙ ap ⟦ ι ⟧ he) p

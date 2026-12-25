@@ -1,0 +1,2 @@
+deep seed 200 case 0 cube 3495 ERROR TimeoutError  | ['    rec(sel2, st2, N2, cand2)', '  File "/home/ubuntu/indep/core.py", line 541, in rec', '    raise TimeoutError', 'TimeoutError']
+deep seed 200 case 1 cube 3495 ERROR TimeoutError  | ['    rec(sel2, st2, N2, cand2)', '  File "/home/ubuntu/indep/core.py", line 541, in rec', '    raise TimeoutError', 'TimeoutError']

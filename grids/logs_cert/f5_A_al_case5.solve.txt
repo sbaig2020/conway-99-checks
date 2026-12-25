@@ -1,0 +1,26 @@
+A k=14 GL=5 v=99 solver=cadical153 flags=al mode=solve units=[1,3-5,8 1,3-5,10]: free pairs 2306 of 4851, vars 1059224, clauses 3205698+2802, build 10s
+RESULT UNSAT 612.9s {'restarts': 14671, 'conflicts': 386998, 'decisions': 639292, 'propagations': 1778347208}
+CERT cnf cert/f5_A_al_case5.cnf: vars 1059224 clauses 3208500; proof cert/f5_A_al_case5.drat: 123931582 bytes
+	Command being timed: "timeout 6587 /home/ubuntu/venv/bin/python -u f7.py 14 cadical153 al solve"
+	User time (seconds): 612.27
+	System time (seconds): 9.62
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 10:23.22
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 746216
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 771827
+	Voluntary context switches: 112
+	Involuntary context switches: 964
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 720040
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,20 @@
+from conway.Blocks use blocks_false
+from conway.Graph use graph_blocks
+from conway.Orbits use orbit_labelling_fun
+from mathlib.Combinatorics.SimpleGraph.Basic use SimpleGraph, SimpleGraph-Adj
+from mathlib.Combinatorics.SimpleGraph.Maps use ◌≃g◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.Core.Prelude use DecidableRel
+from mathlib.Prelude.Base use Fin, ∃, ◌≡◌, ⟦◌⟧, obtain
+mod SimpleGraph where
+  pub from mathlib.Combinatorics.SimpleGraph.StronglyRegular.SimpleGraph use IsSrgWith
+
+-- No strongly regular graph with parameters (99,14,1,2) has a fixed-point-free automorphism of order 3
+-- (sigma^3 = id and sigma v ≠ v for all v).
+pub no_free_order3 : {G : SimpleGraph (Fin 99)} ⦃dG : DecidableRel G.Adj⦄ → SimpleGraph.IsSrgWith G 99 14 1 2
+    → (σ : G ≃g G) → ((v : Fin 99) → ⟦ σ ⟧ (⟦ σ ⟧ (⟦ σ ⟧ v)) ≡ v)
+    → ((v : Fin 99) → ⟦ σ ⟧ v ≡ v → ⊥) → ⊥
+no_free_order3 {G} ⦃dG⦄ h σ h3 hfree =
+  obtain (orbit_labelling_fun (λ u. ⟦ σ ⟧ u) h3 hfree) λ e he.
+    let t = graph_blocks h σ e he in
+    blocks_false _ _ _ t.0 t.1 t.2 t.3 t.4 t.5

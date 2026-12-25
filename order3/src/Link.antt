@@ -1,0 +1,178 @@
+from conway.Eis use E
+from conway.Eis.E use coded as E-coded, comm_ring as E-comm_ring, euclidean_domain as E-euclidean_domain, has_star as E-has_star, nontrivial as E-nontrivial, star_ring as E-star_ring
+from mathlib.Algebra.Arithmetic.Int use ↑ℤ◌, ℤ↑
+from mathlib.Algebra.Arithmetic.NatCast use #◌
+from mathlib.Algebra.Notation.Defs use star
+from mathlib.Algebra.Ring.Hom.Defs use ◌→+*◌
+from mathlib.Algebra.Ring.Defs use CommRing
+from mathlib.Algebra.Star.Basic use StarRing
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌, ◌*ᵥ◌
+from mathlib.Data.ZMod.Defs use ZMod
+from mathlib.Instances.Ring use all_rings
+from mathlib.SolverAdapter.Steps.Decide use by_decide, computes
+from mathlib.SolverAdapter.Calls use as_written, by_default, in_ring, ring_using, found, ◌⨾◌, terms
+from mathlib.LinearAlgebra.Matrix.ConjTranspose use ◌ᴴ
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.Algebra.Group.Action.Defs use smul-smul
+from mathlib.Algebra.Group.Hom.Defs use map-sub, map-add, map-mul, map-zero, map-one
+from mathlib.Data.Int.Cast.Lemmas use map-int_cast, zsmul-eq-mul
+from mathlib.Algebra.Arithmetic.NatCast use #⟨◌⟩
+from mathlib.Prelude.Base use ⇓, obtain, ∃, ⟦◌⟧,  ℤ, ap, refl, sym, ◌∙◌, Coded, Fin, ℕ, 𝟙, 𝟘, ◌+◌, ◌*◌, ◌-◌, ◌•◌, ◌≡◌
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use ext, smul, unwrap, wrap, map, map_apply, transpose-map
+  pub from mathlib.Data.Matrix.Mul.Matrix use mul_assoc, smul-mul, mul-smul, map-mul, transpose-mul
+  pub from mathlib.LinearAlgebra.Matrix.ConjTranspose.Matrix use conj_transpose-map, conj_transpose_apply, conj_transpose
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use transpose
+  pub from mathlib.Data.Matrix.Mul.Matrix use mul_vec
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use add_apply, sub_apply, smul_apply
+mod Matrix where
+  pub from mathlib.Data.Matrix.Diagonal.Matrix use map-one
+mod MulAction where
+  pub from mathlib.Algebra.Group.Action.Defs.MulAction use one-smul
+mod ZMod where
+  pub from mathlib.Data.ZMod.Basic.ZMod use nat_cast_self
+mod Int where
+  pub from mathlib.Data.Int.Cast.Lemmas.Int use cast_ring_hom
+  pub from mathlib.Data.Int.Cast.Basic.Int use cast-sub, cast-add, cast-of_nat, cast-zero, cast-one
+  pub from mathlib.Algebra.Ring.Int.Defs.Int use cast-mul
+mod E where
+  pub from conway.Eis.E use rho, pi, rho-mul_pi, rho-conj, star-eq
+
+mod _ {ℓ} {R : Type ℓ} ⦃cR : Coded R⦄ ⦃cr : CommRing R⦄ (n a b : ℕ) where
+  pub sandwich : (C : Matrix (Fin a) (Fin n) R) (B : Matrix (Fin n) (Fin b) R) (K : Matrix (Fin b) (Fin b) R) (s : R)
+      → C *ₘ (s • (B *ₘ K *ₘ B ᵀ)) *ₘ C ᵀ ≡ s • ((C *ₘ B) *ₘ K *ₘ (C *ₘ B) ᵀ)
+  sandwich C B K s =
+      ap (λ Y. Y *ₘ C ᵀ) (Matrix.mul-smul C s (B *ₘ K *ₘ B ᵀ))
+      ∙ Matrix.smul-mul s (C *ₘ (B *ₘ K *ₘ B ᵀ)) (C ᵀ)
+      ∙ ap (λ Y. ◌•◌ ⦃i = Matrix.smul⦄ s Y)
+          (ap (λ Y. Y *ₘ C ᵀ) (sym (Matrix.mul_assoc C (B *ₘ K) (B ᵀ)))
+           ∙ Matrix.mul_assoc (C *ₘ (B *ₘ K)) (B ᵀ) (C ᵀ)
+           ∙ ap (λ Y. Y *ₘ (B ᵀ *ₘ C ᵀ)) (sym (Matrix.mul_assoc C B K))
+           ∙ ap (λ Y. (C *ₘ B *ₘ K) *ₘ Y) (sym (Matrix.transpose-mul C B)))
+
+  pub red : (C : Matrix (Fin a) (Fin n) R) (B : Matrix (Fin n) (Fin b) R) (K : Matrix (Fin b) (Fin b) R)
+      (Kb : Matrix (Fin a) (Fin a) R) (Nb Nb' : Matrix (Fin n) (Fin n) R) (s : R)
+      → Nb' ≡ B *ₘ K *ₘ B ᵀ → Nb ≡ s • Nb' → Kb ≡ C *ₘ Nb *ₘ C ᵀ
+      → Kb ≡ s • ((C *ₘ B) *ₘ K *ₘ (C *ₘ B) ᵀ)
+  red C B K Kb Nb Nb' s h1 h2 h3 =
+      h3 ∙ ap (λ X. C *ₘ X *ₘ C ᵀ) (h2 ∙ ap (λ Y. ◌•◌ ⦃i = Matrix.smul⦄ s Y) h1) ∙ sandwich C B K s
+
+
+pub cong_mod : (q : ℤ) (m : E) → (∃ λ (c : E). ℤ↑ q - m ≡ E.pi * c) → ℤ↑ {R = ZMod 3} q ≡ ⟦ E.rho ⟧ m
+cong_mod q m h = obtain h λ c hc.
+    let e1 : ⟦ E.rho ⟧ (ℤ↑ {R = E} q - m) ≡ ⟦ E.rho ⟧ (E.pi * c) = ap (λ t. ⟦ E.rho ⟧ t) hc in
+    let e2 : ⟦ E.rho ⟧ (ℤ↑ {R = E} q) - ⟦ E.rho ⟧ m ≡ ⟦ E.rho ⟧ (E.pi * c) = sym (map-sub {F = E →+* ZMod 3} E.rho _ _) ∙ e1 in
+    let e3 : ⟦ E.rho ⟧ (ℤ↑ {R = E} q) ≡ ℤ↑ {R = ZMod 3} q = map-int_cast {F = E →+* ZMod 3} E.rho q in
+    let e4 : ⟦ E.rho ⟧ (E.pi * c) ≡ 𝟘 = E.rho-mul_pi c in
+    ring_using (in_ring (ZMod 3) ⨾ e2 ⨾ e3 ⨾ e4) (simp as_written (reify terms)) found tt
+
+pub arith11 : (u d : ZMod 3) → #⟨ ZMod 3 ⟩ 11 * (u + #⟨ ZMod 3 ⟩ 4 * d) - #⟨ ZMod 3 ⟩ 6 * 𝟙 ≡ #⟨ ZMod 3 ⟩ 2 * (u + #⟨ ZMod 3 ⟩ 4 * d)
+arith11 = by_decide (unfold computes in refl)
+
+mod _ (n : ℕ) where
+  pub N_ent : (Q N J : Matrix (Fin n) (Fin n) ℤ) (M N' : Matrix (Fin n) (Fin n) E)
+      → ((i j : Fin n) → ∃ λ (c : E). ℤ↑ (⇓ Q i j) - ⇓ M i j ≡ E.pi * c)
+      → N ≡ #⟨ ℤ ⟩ 11 • (Q + #⟨ ℤ ⟩ 4 • 𝟙) - #⟨ ℤ ⟩ 6 • J
+      → N' ≡ M + #⟨ ℤ ⟩ 4 • 𝟙
+      → ((i j : Fin n) → ⇓ J i j ≡ 𝟙)
+      → (i j : Fin n) → ℤ↑ {R = ZMod 3} (⇓ N i j) ≡ #⟨ ZMod 3 ⟩ 2 * ⟦ E.rho ⟧ (⇓ N' i j)
+  N_ent Q N J M N' hc hN hN' hJ i j =
+      let eN0 = ap (λ X. ⇓ X i j) hN in
+      let eN = rw (Matrix.sub_apply, Matrix.smul_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply) at eN0 in
+      let eN'0 = ap (λ X. ⇓ X i j) hN' in
+      let eN' = rw (Matrix.add_apply, Matrix.smul_apply) at eN'0 in
+      let dZ : ℤ↑ {R = ZMod 3} (⇓ (𝟙 {α = Matrix (Fin n) (Fin n) ℤ}) i j) ≡ ⇓ (𝟙 {α = Matrix (Fin n) (Fin n) (ZMod 3)}) i j =
+          sym (Matrix.map_apply {M = 𝟙 {α = Matrix (Fin n) (Fin n) ℤ}} {f = λ x. ℤ↑ {R = ZMod 3} x} {i = i} {j = j}) ∙ ap (λ X. ⇓ X i j) (Matrix.map-one {n = Fin n} (λ x. ℤ↑ {R = ZMod 3} x) (Int.cast-zero {R = ZMod 3}) (Int.cast-one {R = ZMod 3})) in
+      let dE : ⟦ E.rho ⟧ (⇓ (𝟙 {α = Matrix (Fin n) (Fin n) E}) i j) ≡ ⇓ (𝟙 {α = Matrix (Fin n) (Fin n) (ZMod 3)}) i j =
+          sym (Matrix.map_apply {M = 𝟙 {α = Matrix (Fin n) (Fin n) E}} {f = λ x. ⟦ E.rho ⟧ x} {i = i} {j = j}) ∙ ap (λ X. ⇓ X i j) (Matrix.map-one {n = Fin n} (λ x. ⟦ E.rho ⟧ x) (map-zero {F = E →+* ZMod 3} E.rho) (map-one {F = E →+* ZMod 3} E.rho)) in
+      let F1 : ℤ↑ {R = ZMod 3} (⇓ N i j) ≡ #⟨ ZMod 3 ⟩ 11 * (ℤ↑ {R = ZMod 3} (⇓ Q i j) + #⟨ ZMod 3 ⟩ 4 * ⇓ (𝟙 {α = Matrix (Fin n) (Fin n) (ZMod 3)}) i j) - #⟨ ZMod 3 ⟩ 6 * 𝟙 =
+          rw (eN, hJ i j) (simp (Int.cast-sub {R = ZMod 3}, Int.cast-mul {α = ZMod 3}, Int.cast-add {R = ZMod 3}, Int.cast-of_nat {R = ZMod 3}, Int.cast-one {R = ZMod 3}, dZ) refl) in
+      let F2 : ⟦ E.rho ⟧ (⇓ N' i j) ≡ ⟦ E.rho ⟧ (⇓ M i j) + #⟨ ZMod 3 ⟩ 4 * ⇓ (𝟙 {α = Matrix (Fin n) (Fin n) (ZMod 3)}) i j =
+          rw (eN', map-add {F = E →+* ZMod 3} E.rho, zsmul-eq-mul, map-mul {F = E →+* ZMod 3} E.rho, map-int_cast {F = E →+* ZMod 3} E.rho, dE, Int.cast-of_nat {R = ZMod 3}) refl in
+      let cm = cong_mod (⇓ Q i j) (⇓ M i j) (hc i j) in
+      let fin : ℤ↑ {R = ZMod 3} (⇓ N i j) ≡ #⟨ ZMod 3 ⟩ 2 * ⟦ E.rho ⟧ (⇓ N' i j) =
+          F1 ∙ arith11 (ℤ↑ {R = ZMod 3} (⇓ Q i j)) (⇓ (𝟙 {α = Matrix (Fin n) (Fin n) (ZMod 3)}) i j)
+          ∙ ap (λ t. #⟨ ZMod 3 ⟩ 2 * t) (ap (λ t. t + #⟨ ZMod 3 ⟩ 4 * ⇓ (𝟙 {α = Matrix (Fin n) (Fin n) (ZMod 3)}) i j) cm ∙ sym F2) in
+      fin
+
+  pub N_red : (Q N J : Matrix (Fin n) (Fin n) ℤ) (M N' : Matrix (Fin n) (Fin n) E)
+      → ((i j : Fin n) → ∃ λ (c : E). ℤ↑ (⇓ Q i j) - ⇓ M i j ≡ E.pi * c)
+      → N ≡ #⟨ ℤ ⟩ 11 • (Q + #⟨ ℤ ⟩ 4 • 𝟙) - #⟨ ℤ ⟩ 6 • J
+      → N' ≡ M + #⟨ ℤ ⟩ 4 • 𝟙
+      → ((i j : Fin n) → ⇓ J i j ≡ 𝟙)
+      → Matrix.map N (λ x. ℤ↑ x) ≡ #⟨ ZMod 3 ⟩ 2 • Matrix.map N' (λ x. ⟦ E.rho ⟧ x)
+  unfolding Matrix.unwrap Matrix.wrap Matrix.map Matrix.smul mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.LinearAlgebra.Matrix.Defs.Matrix.of mathlib.Logic.Equiv.Defs.Equiv.refl
+  N_red Q N J M N' hc hN hN' hJ = Matrix.ext (λ i j. N_ent Q N J M N' hc hN hN' hJ i j)
+
+mod _ (a b c : ℕ) where
+  pub mapZ_mul : (X : Matrix (Fin a) (Fin b) ℤ) (Y : Matrix (Fin b) (Fin c) ℤ)
+      → Matrix.map (X *ₘ Y) (λ x. ℤ↑ {R = ZMod 3} x) ≡ Matrix.map X (λ x. ℤ↑ {R = ZMod 3} x) *ₘ Matrix.map Y (λ x. ℤ↑ {R = ZMod 3} x)
+  unfolding mathlib.Basic.FunLike.Basic.DFunLike.coe
+  mapZ_mul X Y = Matrix.map-mul {n = Fin b} {L = X} {M = Y} {f = Int.cast_ring_hom (ZMod 3)}
+
+  pub mapE_mul : (X : Matrix (Fin a) (Fin b) E) (Y : Matrix (Fin b) (Fin c) E)
+      → Matrix.map (X *ₘ Y) (λ x. ⟦ E.rho ⟧ x) ≡ Matrix.map X (λ x. ⟦ E.rho ⟧ x) *ₘ Matrix.map Y (λ x. ⟦ E.rho ⟧ x)
+  unfolding mathlib.Basic.FunLike.Basic.DFunLike.coe
+  mapE_mul X Y = Matrix.map-mul {n = Fin b} {L = X} {M = Y} {f = E.rho}
+
+  pub mapE_ct : (X : Matrix (Fin a) (Fin b) E)
+      → Matrix.map (X ᴴ) (λ x. ⟦ E.rho ⟧ x) ≡ (Matrix.map X (λ x. ⟦ E.rho ⟧ x)) ᵀ
+  unfolding Matrix.unwrap Matrix.wrap Matrix.map Matrix.transpose mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.LinearAlgebra.Matrix.Defs.Matrix.of mathlib.Logic.Equiv.Defs.Equiv.refl
+  mapE_ct X = Matrix.ext (λ i j. ap (λ t. ⟦ E.rho ⟧ t) (Matrix.conj_transpose_apply X j i) ∙ E.rho-conj (⇓ X j i))
+
+pub four : #⟨ ZMod 3 ⟩ 2 * #⟨ ZMod 3 ⟩ 2 ≡ 𝟙
+four = by_decide (unfold computes in refl)
+
+mod _ (a b : ℕ) where
+  pub inv2 : (X Y : Matrix (Fin a) (Fin b) (ZMod 3)) → X ≡ #⟨ ZMod 3 ⟩ 2 • Y → Y ≡ #⟨ ZMod 3 ⟩ 2 • X
+  inv2 X Y h =
+      sym (MulAction.one-smul {α = ZMod 3} Y) ∙ ap (λ c. ◌•◌ ⦃i = Matrix.smul⦄ c Y) (sym four)
+      ∙ sym (smul-smul (#⟨ ZMod 3 ⟩ 2) (#⟨ ZMod 3 ⟩ 2) Y) ∙ ap (λ Z. ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ZMod 3 ⟩ 2) Z) (sym h)
+
+mod _ (a b : ℕ) where
+  pub mapZ_sand : (X : Matrix (Fin a) (Fin b) ℤ) (Y : Matrix (Fin b) (Fin b) ℤ)
+      → Matrix.map (X *ₘ Y *ₘ X ᵀ) (λ x. ℤ↑ {R = ZMod 3} x)
+        ≡ Matrix.map X (λ x. ℤ↑ {R = ZMod 3} x) *ₘ Matrix.map Y (λ x. ℤ↑ {R = ZMod 3} x) *ₘ (Matrix.map X (λ x. ℤ↑ {R = ZMod 3} x)) ᵀ
+  mapZ_sand X Y =
+      mapZ_mul a b a (X *ₘ Y) (X ᵀ)
+      ∙ ap (λ Z. Z *ₘ Matrix.map (X ᵀ) (λ x. ℤ↑ {R = ZMod 3} x)) (mapZ_mul a b b X Y)
+      ∙ ap (λ Z. (Matrix.map X (λ x. ℤ↑ {R = ZMod 3} x) *ₘ Matrix.map Y (λ x. ℤ↑ {R = ZMod 3} x)) *ₘ Z) Matrix.transpose-map
+
+  pub mapE_sand : (X : Matrix (Fin a) (Fin b) E) (Y : Matrix (Fin b) (Fin b) E)
+      → Matrix.map (X *ₘ Y *ₘ X ᴴ) (λ x. ⟦ E.rho ⟧ x)
+        ≡ Matrix.map X (λ x. ⟦ E.rho ⟧ x) *ₘ Matrix.map Y (λ x. ⟦ E.rho ⟧ x) *ₘ (Matrix.map X (λ x. ⟦ E.rho ⟧ x)) ᵀ
+  mapE_sand X Y =
+      mapE_mul a b a (X *ₘ Y) (X ᴴ)
+      ∙ ap (λ Z. Z *ₘ Matrix.map (X ᴴ) (λ x. ⟦ E.rho ⟧ x)) (mapE_mul a b b X Y)
+      ∙ ap (λ Z. (Matrix.map X (λ x. ⟦ E.rho ⟧ x) *ₘ Matrix.map Y (λ x. ⟦ E.rho ⟧ x)) *ₘ Z) (mapE_ct a b a X)
+
+mod _ (n r r' : ℕ) where
+  pub mod3_link : (Q N J : Matrix (Fin n) (Fin n) ℤ) (M N' : Matrix (Fin n) (Fin n) E)
+      (B : Matrix (Fin n) (Fin r) ℤ) (C : Matrix (Fin r) (Fin n) ℤ)
+      (B' : Matrix (Fin n) (Fin r') E) (C' : Matrix (Fin r') (Fin n) E)
+      → ((i j : Fin n) → ∃ λ (c : E). ℤ↑ (⇓ Q i j) - ⇓ M i j ≡ E.pi * c)
+      → M ᴴ ≡ M
+      → ((i j : Fin n) → ⇓ J i j ≡ 𝟙)
+      → N ≡ #⟨ ℤ ⟩ 11 • (Q + #⟨ ℤ ⟩ 4 • 𝟙) - #⟨ ℤ ⟩ 6 • J
+      → N' ≡ M + #⟨ ℤ ⟩ 4 • 𝟙
+      → C *ₘ B ≡ 𝟙 → N ≡ B *ₘ (C *ₘ N *ₘ C ᵀ) *ₘ B ᵀ
+      → C' *ₘ B' ≡ 𝟙 → N' ≡ B' *ₘ (C' *ₘ N' *ₘ C' ᴴ) *ₘ B' ᴴ
+      → (Matrix.map (C *ₘ N *ₘ C ᵀ) (λ x. ℤ↑ {R = ZMod 3} x)
+          ≡ #⟨ ZMod 3 ⟩ 2 • ((Matrix.map C (λ x. ℤ↑ {R = ZMod 3} x) *ₘ Matrix.map B' (λ x. ⟦ E.rho ⟧ x))
+              *ₘ Matrix.map (C' *ₘ N' *ₘ C' ᴴ) (λ x. ⟦ E.rho ⟧ x)
+              *ₘ (Matrix.map C (λ x. ℤ↑ {R = ZMod 3} x) *ₘ Matrix.map B' (λ x. ⟦ E.rho ⟧ x)) ᵀ))
+        × (Matrix.map (C' *ₘ N' *ₘ C' ᴴ) (λ x. ⟦ E.rho ⟧ x)
+          ≡ #⟨ ZMod 3 ⟩ 2 • ((Matrix.map C' (λ x. ⟦ E.rho ⟧ x) *ₘ Matrix.map B (λ x. ℤ↑ {R = ZMod 3} x))
+              *ₘ Matrix.map (C *ₘ N *ₘ C ᵀ) (λ x. ℤ↑ {R = ZMod 3} x)
+              *ₘ (Matrix.map C' (λ x. ⟦ E.rho ⟧ x) *ₘ Matrix.map B (λ x. ℤ↑ {R = ZMod 3} x)) ᵀ))
+  mod3_link Q N J M N' B C B' C' hc hMh hJ hN hN' hCB hNKB hC'B' hN'KB' =
+      let Nr = N_red n Q N J M N' hc hN hN' hJ in
+      let Nr' = inv2 n n _ _ Nr in
+      let hNb : Matrix.map N (λ x. ℤ↑ {R = ZMod 3} x)
+          ≡ Matrix.map B (λ x. ℤ↑ {R = ZMod 3} x) *ₘ Matrix.map (C *ₘ N *ₘ C ᵀ) (λ x. ℤ↑ {R = ZMod 3} x) *ₘ (Matrix.map B (λ x. ℤ↑ {R = ZMod 3} x)) ᵀ =
+          ap (λ X. Matrix.map X (λ x. ℤ↑ {R = ZMod 3} x)) hNKB ∙ mapZ_sand n r B (C *ₘ N *ₘ C ᵀ) in
+      let hN'b : Matrix.map N' (λ x. ⟦ E.rho ⟧ x)
+          ≡ Matrix.map B' (λ x. ⟦ E.rho ⟧ x) *ₘ Matrix.map (C' *ₘ N' *ₘ C' ᴴ) (λ x. ⟦ E.rho ⟧ x) *ₘ (Matrix.map B' (λ x. ⟦ E.rho ⟧ x)) ᵀ =
+          ap (λ X. Matrix.map X (λ x. ⟦ E.rho ⟧ x)) hN'KB' ∙ mapE_sand n r' B' (C' *ₘ N' *ₘ C' ᴴ) in
+      ( red n r r' _ _ _ _ _ _ (#⟨ ZMod 3 ⟩ 2) hN'b Nr (mapZ_sand r n C N)
+      , red n r' r _ _ _ _ _ _ (#⟨ ZMod 3 ⟩ 2) hNb Nr' (mapE_sand r' n C' N') )

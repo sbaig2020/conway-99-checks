@@ -1,0 +1,197 @@
+from conway.Eis use E
+from conway.Eis.E use coded as E-coded, comm_ring as E-comm_ring, has_star as E-has_star, star_ring as E-star_ring
+from conway.Main use conway_c3
+from conway.Ident use matJ, ones
+from mathlib.Algebra.Arithmetic.Int use ℤ↑
+from mathlib.Algebra.Arithmetic.NatCast use #◌, #⟨◌⟩, ℕ↑
+from mathlib.Algebra.Notation.Defs use star
+from mathlib.Algebra.Star.Basic use StarRing, star-int_cast, star-mul'
+from mathlib.Algebra.Ring.Defs use CommRing
+from mathlib.Algebra.Ring.Hom.Defs use ◌→+*◌
+from mathlib.Algebra.Group.Action.Defs use smul-eq-mul
+from mathlib.Data.Int.Cast.Lemmas use zsmul-eq-mul
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌, ◌*ᵥ◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.ConjTranspose use ◌ᴴ
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.Prelude.Base use ℤ, ap, refl, sym, ◌∙◌, ⇓, Coded, Fin, ℕ, 𝟙, 𝟘, ◌•◌, ◌≡◌, ◌+◌, ◌*◌, ◌-◌, -◌, ∃, obtain, ⟦◌⟧
+from mathlib.SolverAdapter.Calls use by_algebra, by_default, terms, words, ◌⨾◌
+from mathlib.SolverAdapter.Ring use by_ring
+from mathlib.SolverAdapter.Combinations use by_combination, ◌*ᵉ◌, ◌+ᵉ◌, ◌-ᵉ◌, ◌ᵉ*◌, ◌•ᵉ◌
+mod Int where
+  pub from mathlib.Data.Int.Cast.Basic.Int use cast-add, cast-sub, cast-neg, cast-zero, cast-one, cast-of_nat
+  pub from mathlib.Algebra.Ring.Int.Defs.Int use cast-mul
+  pub from mathlib.Data.Int.Cast.Lemmas.Int use cast_ring_hom
+mod MulAction where
+  pub from mathlib.Algebra.Group.Action.Defs.MulAction use one-smul
+mod SMulWithZero where
+  pub from mathlib.Algebra.GroupWithZero.Action.Defs.SMulWithZero use zero-smul
+mod E where
+  pub from conway.Eis.E use w, w-sq, conj-w, star-eq, pi, pi-eq
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use ext, map, map_apply, unwrap, wrap, map-add, map-sub, map-neg, smul_apply, add_apply, transpose-add, transpose-transpose, transpose-map, transpose_apply, of_apply, of·
+  pub from mathlib.Data.Matrix.Mul.Matrix use map-mul, ring
+  pub from mathlib.LinearAlgebra.Matrix.ConjTranspose.Matrix use conj_transpose_apply, conj_transpose-add, conj_transpose-smul
+  pub from mathlib.Data.Matrix.Diagonal.Matrix use map-one
+
+mod _ {n : ℕ} where
+  abbrev pub Zm : Matrix (Fin n) (Fin n) ℤ → Matrix (Fin n) (Fin n) E
+  Zm X = Matrix.map X (λ x. ℤ↑ {R = E} x)
+
+  pub mapap : (X : Matrix (Fin n) (Fin n) ℤ) (i j : Fin n) → ⇓ (Zm X) i j ≡ ℤ↑ {R = E} (⇓ X i j)
+  mapap X i j = Matrix.map_apply {M = X} {f = λ x. ℤ↑ {R = E} x} {i = i} {j = j}
+
+  pub Zmul : (X Y : Matrix (Fin n) (Fin n) ℤ) → Zm (X *ₘ Y) ≡ Zm X *ₘ Zm Y
+  unfolding mathlib.Basic.FunLike.Basic.DFunLike.coe
+  Zmul X Y = Matrix.map-mul {n = Fin n} {L = X} {M = Y} {f = Int.cast_ring_hom E}
+
+  pub Zadd : (X Y : Matrix (Fin n) (Fin n) ℤ) → Zm (X + Y) ≡ Zm X + Zm Y
+  Zadd X Y = Matrix.map-add (λ x. ℤ↑ {R = E} x) (λ a b. Int.cast-add a b) X Y
+
+  pub Zsub : (X Y : Matrix (Fin n) (Fin n) ℤ) → Zm (X - Y) ≡ Zm X - Zm Y
+  Zsub X Y = Matrix.map-sub (λ x. ℤ↑ {R = E} x) (λ a b. Int.cast-sub a b) X Y
+
+  pub Zneg : (X : Matrix (Fin n) (Fin n) ℤ) → Zm (- X) ≡ - Zm X
+  Zneg X = Matrix.map-neg (λ x. ℤ↑ {R = E} x) (λ a. Int.cast-neg a) X
+
+  pub Zone : Zm (𝟙 {α = Matrix (Fin n) (Fin n) ℤ}) ≡ 𝟙
+  Zone = Matrix.map-one (λ x. ℤ↑ {R = E} x) Int.cast-zero Int.cast-one
+
+  abbrev pub JE : Matrix (Fin n) (Fin n) E
+  JE = Matrix.of· (λ _ _. 𝟙)
+
+  pub ZJ : Zm (matJ n) ≡ JE
+  unfolding Matrix.map Matrix.unwrap Matrix.wrap mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.LinearAlgebra.Matrix.Defs.Matrix.of mathlib.Logic.Equiv.Defs.Equiv.refl
+  ZJ = Matrix.ext (λ i j. Int.cast-one)
+
+  pub Zsmul : (c : ℤ) (X : Matrix (Fin n) (Fin n) ℤ) → Zm (c • X) ≡ ℤ↑ {R = E} c • Zm X
+  Zsmul c X = Matrix.ext (λ i j.
+      mapap (c • X) i j
+      ∙ ap (λ t. ℤ↑ {R = E} t) (Matrix.smul_apply c X i j ∙ zsmul-eq-mul (⇓ X i j) c)
+      ∙ Int.cast-mul c (⇓ X i j)
+      ∙ sym (Matrix.smul_apply (ℤ↑ {R = E} c) (Zm X) i j ∙ smul-eq-mul _ _
+             ∙ ap (λ t. ℤ↑ {R = E} c * t) (mapap (X) i j)))
+
+  pub c12 : ℤ↑ {R = E} (#⟨ ℤ ⟩ 12) ≡ #⟨ E ⟩ 12
+  c12 = Int.cast-of_nat {R = E} 12
+
+  pub c2 : ℤ↑ {R = E} (#⟨ ℤ ⟩ 2) ≡ #⟨ E ⟩ 2
+  c2 = Int.cast-of_nat {R = E} 2
+
+  pub mapped0 : (A0 A1 A2 : Matrix (Fin n) (Fin n) ℤ)
+      → A0 *ₘ A0 + A1 *ₘ A2 + A2 *ₘ A1 ≡ #⟨ ℤ ⟩ 12 • 𝟙 - A0 + #⟨ ℤ ⟩ 2 • matJ n
+      → Zm A0 *ₘ Zm A0 + Zm A1 *ₘ Zm A2 + Zm A2 *ₘ Zm A1 ≡ #⟨ E ⟩ 12 • 𝟙 - Zm A0 + #⟨ E ⟩ 2 • JE
+  mapped0 A0 A1 A2 h =
+      let e = ap (λ X. Zm X) h in
+      rw (Zadd (A0 *ₘ A0 + A1 *ₘ A2) (A2 *ₘ A1), Zadd (A0 *ₘ A0) (A1 *ₘ A2), Zmul A0 A0, Zmul A1 A2, Zmul A2 A1, Zadd (#⟨ ℤ ⟩ 12 • (𝟙 {α = Matrix (Fin n) (Fin n) ℤ}) - A0) (#⟨ ℤ ⟩ 2 • matJ n), Zsub (#⟨ ℤ ⟩ 12 • (𝟙 {α = Matrix (Fin n) (Fin n) ℤ})) A0, Zsmul (#⟨ ℤ ⟩ 12) (𝟙 {α = Matrix (Fin n) (Fin n) ℤ}), Zsmul (#⟨ ℤ ⟩ 2) (matJ n), Zone, ZJ, c12, c2) at e
+
+  pub mapped1 : (A0 A1 A2 : Matrix (Fin n) (Fin n) ℤ)
+      → A0 *ₘ A1 + A1 *ₘ A0 + A2 *ₘ A2 ≡ - A1 + #⟨ ℤ ⟩ 2 • matJ n
+      → Zm A0 *ₘ Zm A1 + Zm A1 *ₘ Zm A0 + Zm A2 *ₘ Zm A2 ≡ - Zm A1 + #⟨ E ⟩ 2 • JE
+  mapped1 A0 A1 A2 h =
+      let e = ap (λ X. Zm X) h in
+      rw (Zadd (A0 *ₘ A1 + A1 *ₘ A0) (A2 *ₘ A2), Zadd (A0 *ₘ A1) (A1 *ₘ A0), Zmul A0 A1, Zmul A1 A0, Zmul A2 A2, Zadd (- A1) (#⟨ ℤ ⟩ 2 • matJ n), Zneg A1, Zsmul (#⟨ ℤ ⟩ 2) (matJ n), ZJ, c2) at e
+
+  pub mapped2 : (A0 A1 A2 : Matrix (Fin n) (Fin n) ℤ)
+      → A0 *ₘ A2 + A2 *ₘ A0 + A1 *ₘ A1 ≡ - A2 + #⟨ ℤ ⟩ 2 • matJ n
+      → Zm A0 *ₘ Zm A2 + Zm A2 *ₘ Zm A0 + Zm A1 *ₘ Zm A1 ≡ - Zm A2 + #⟨ E ⟩ 2 • JE
+  mapped2 A0 A1 A2 h =
+      let e = ap (λ X. Zm X) h in
+      rw (Zadd (A0 *ₘ A2 + A2 *ₘ A0) (A1 *ₘ A1), Zadd (A0 *ₘ A2) (A2 *ₘ A0), Zmul A0 A2, Zmul A2 A0, Zmul A1 A1, Zadd (- A2) (#⟨ ℤ ⟩ 2 • matJ n), Zneg A2, Zsmul (#⟨ ℤ ⟩ 2) (matJ n), ZJ, c2) at e
+
+mod _ where
+  pub w3 : E.w * E.w * E.w ≡ 𝟙
+  w3 = by_combination ((E.w - 𝟙) *ᵉ E.w-sq) (by_ring (reify terms) tt)
+
+  pub w4 : E.w * E.w * (E.w * E.w) ≡ E.w
+  w4 = by_combination (E.w *ᵉ w3) (by_ring (reify terms) tt)
+
+mod _ {n : ℕ} where
+  -- the E-matrix identity M*M + M = 12 from the three block equations
+  pub MM : (a b c : Matrix (Fin n) (Fin n) E)
+      → a *ₘ a + b *ₘ c + c *ₘ b ≡ #⟨ E ⟩ 12 • 𝟙 - a + #⟨ E ⟩ 2 • JE
+      → a *ₘ b + b *ₘ a + c *ₘ c ≡ - b + #⟨ E ⟩ 2 • JE
+      → a *ₘ c + c *ₘ a + b *ₘ b ≡ - c + #⟨ E ⟩ 2 • JE
+      → (a + E.w • b + (E.w * E.w) • c) *ₘ (a + E.w • b + (E.w * E.w) • c) + (a + E.w • b + (E.w * E.w) • c) ≡ #⟨ E ⟩ 12 • 𝟙
+  MM a b c e0 e1 e2 =
+      let hJ : (E.w * E.w + E.w + 𝟙) • JE ≡ 𝟘 = ap (λ s. s • JE) E.w-sq ∙ by_algebra E ⦃r = Matrix.ring⦄ (reify words) tt in
+      let h3 : (E.w * E.w * E.w) • (b *ₘ c + c *ₘ b) ≡ b *ₘ c + c *ₘ b = ap (λ s. s • (b *ₘ c + c *ₘ b)) w3 ∙ by_algebra E ⦃r = Matrix.ring⦄ (reify words) tt in
+      let h4 : (E.w * E.w * (E.w * E.w)) • (c *ₘ c) ≡ E.w • (c *ₘ c) = ap (λ s. s • (c *ₘ c)) w4 in
+      by_combination (e0 +ᵉ E.w •ᵉ e1 +ᵉ (E.w * E.w) •ᵉ e2 +ᵉ h3 +ᵉ h4 +ᵉ #⟨ E ⟩ 2 •ᵉ hJ)
+        (by_algebra E ⦃r = Matrix.ring⦄ (reify words) tt)
+
+mod _ where
+  pub pie : E.pi ≡ 𝟙 - E.w
+  pie = E.pi-eq
+
+  pub sw : star E.w ≡ E.w * E.w
+  sw = E.star-eq E.w ∙ E.conj-w
+
+  pub sww : star (E.w * E.w) ≡ E.w
+  sww = star-mul' (E.w) (E.w) ∙ ap (λ t. t * t) sw ∙ w4
+
+mod _ {n : ℕ} where
+  pub ZH : (A : Matrix (Fin n) (Fin n) ℤ) → (Zm A) ᴴ ≡ Zm (A ᵀ)
+  ZH A = Matrix.ext (λ i j.
+      Matrix.conj_transpose_apply (Zm A) j i
+      ∙ ap (λ t. star t) (mapap (A) j i)
+      ∙ star-int_cast (⇓ A j i)
+      ∙ sym (mapap (A ᵀ) i j ∙ ap (λ t. ℤ↑ {R = E} t) (Matrix.transpose_apply A i j)))
+
+  pub herm : (A0 A1 A2 : Matrix (Fin n) (Fin n) ℤ) → A0 ᵀ ≡ A0 → A1 ᵀ ≡ A2
+      → (Zm A0 + E.w • Zm A1 + (E.w * E.w) • Zm A2) ᴴ ≡ Zm A0 + E.w • Zm A1 + (E.w * E.w) • Zm A2
+  herm A0 A1 A2 s0 s1 =
+      let a2t : A2 ᵀ ≡ A1 = sym (ap (λ X. X ᵀ) s1) ∙ Matrix.transpose-transpose A1 in
+      Matrix.conj_transpose-add (Zm A0 + E.w • Zm A1) ((E.w * E.w) • Zm A2)
+      ∙ ap (λ X. X + ((E.w * E.w) • Zm A2) ᴴ) (Matrix.conj_transpose-add (Zm A0) (E.w • Zm A1))
+      ∙ ap (λ X. (Zm A0) ᴴ + X + ((E.w * E.w) • Zm A2) ᴴ) (Matrix.conj_transpose-smul E.w (Zm A1))
+      ∙ ap (λ X. (Zm A0) ᴴ + star E.w • (Zm A1) ᴴ + X) (Matrix.conj_transpose-smul (E.w * E.w) (Zm A2))
+      ∙ ap (λ X. X + star E.w • (Zm A1) ᴴ + star (E.w * E.w) • (Zm A2) ᴴ) (ZH A0 ∙ ap (λ X. Zm X) s0)
+      ∙ ap (λ X. Zm A0 + star E.w • X + star (E.w * E.w) • (Zm A2) ᴴ) (ZH A1 ∙ ap (λ X. Zm X) s1)
+      ∙ ap (λ X. Zm A0 + star E.w • Zm A2 + star (E.w * E.w) • X) (ZH A2 ∙ ap (λ X. Zm X) a2t)
+      ∙ ap (λ t. Zm A0 + t • Zm A2 + star (E.w * E.w) • Zm A1) sw
+      ∙ ap (λ t. Zm A0 + (E.w * E.w) • Zm A2 + t • Zm A1) sww
+      ∙ by_algebra E ⦃r = Matrix.ring⦄ (reify words) tt
+
+  pub cong : (A0 A1 A2 : Matrix (Fin n) (Fin n) ℤ) (i j : Fin n)
+      → ∃ λ (c : E). ℤ↑ (⇓ (A0 + A1 + A2) i j) - ⇓ (Zm A0 + E.w • Zm A1 + (E.w * E.w) • Zm A2) i j ≡ E.pi * c
+  cong A0 A1 A2 i j =
+      let q : ⇓ (A0 + A1 + A2) i j ≡ ⇓ A0 i j + ⇓ A1 i j + ⇓ A2 i j =
+          Matrix.add_apply (A0 + A1) A2 i j ∙ ap (λ t. t + ⇓ A2 i j) (Matrix.add_apply A0 A1 i j) in
+      let m : ⇓ (Zm A0 + E.w • Zm A1 + (E.w * E.w) • Zm A2) i j
+              ≡ ℤ↑ {R = E} (⇓ A0 i j) + E.w * ℤ↑ {R = E} (⇓ A1 i j) + (E.w * E.w) * ℤ↑ {R = E} (⇓ A2 i j) =
+          Matrix.add_apply (Zm A0 + E.w • Zm A1) ((E.w * E.w) • Zm A2) i j
+          ∙ ap (λ t. t + ⇓ ((E.w * E.w) • Zm A2) i j) (Matrix.add_apply (Zm A0) (E.w • Zm A1) i j)
+          ∙ ap (λ t. ⇓ (Zm A0) i j + t + ⇓ ((E.w * E.w) • Zm A2) i j) (Matrix.smul_apply E.w (Zm A1) i j ∙ smul-eq-mul _ _)
+          ∙ ap (λ t. ⇓ (Zm A0) i j + E.w * ⇓ (Zm A1) i j + t) (Matrix.smul_apply (E.w * E.w) (Zm A2) i j ∙ smul-eq-mul _ _)
+          ∙ ap (λ t. t + E.w * ⇓ (Zm A1) i j + (E.w * E.w) * ⇓ (Zm A2) i j) (mapap (A0) i j)
+          ∙ ap (λ t. ℤ↑ {R = E} (⇓ A0 i j) + E.w * t + (E.w * E.w) * ⇓ (Zm A2) i j) (mapap (A1) i j)
+          ∙ ap (λ t. ℤ↑ {R = E} (⇓ A0 i j) + E.w * ℤ↑ {R = E} (⇓ A1 i j) + (E.w * E.w) * t) (mapap (A2) i j) in
+      ∣ (ℤ↑ {R = E} (⇓ A1 i j) + ℤ↑ {R = E} (⇓ A2 i j) * (𝟙 + E.w),
+         ap (λ t. ℤ↑ {R = E} t - ⇓ (Zm A0 + E.w • Zm A1 + (E.w * E.w) • Zm A2) i j) q
+         ∙ ap (λ t. ℤ↑ {R = E} (⇓ A0 i j + ⇓ A1 i j + ⇓ A2 i j) - t) m
+         ∙ ap (λ t. t - (ℤ↑ {R = E} (⇓ A0 i j) + E.w * ℤ↑ {R = E} (⇓ A1 i j) + (E.w * E.w) * ℤ↑ {R = E} (⇓ A2 i j)))
+              (Int.cast-add (⇓ A0 i j + ⇓ A1 i j) (⇓ A2 i j) ∙ ap (λ t. t + ℤ↑ {R = E} (⇓ A2 i j)) (Int.cast-add (⇓ A0 i j) (⇓ A1 i j)))
+         ∙ by_ring (reify terms) tt
+         ∙ ap (λ t. t * (ℤ↑ {R = E} (⇓ A1 i j) + ℤ↑ {R = E} (⇓ A2 i j) * (𝟙 + E.w))) (sym pie)) ∣₁
+
+mod _ where
+  pub blocks_false : (A0 A1 A2 : Matrix (Fin 33) (Fin 33) ℤ)
+      → A0 ᵀ ≡ A0 → A1 ᵀ ≡ A2
+      → A0 *ₘ A0 + A1 *ₘ A2 + A2 *ₘ A1 ≡ #⟨ ℤ ⟩ 12 • 𝟙 - A0 + #⟨ ℤ ⟩ 2 • matJ 33
+      → A0 *ₘ A1 + A1 *ₘ A0 + A2 *ₘ A2 ≡ - A1 + #⟨ ℤ ⟩ 2 • matJ 33
+      → A0 *ₘ A2 + A2 *ₘ A0 + A1 *ₘ A1 ≡ - A2 + #⟨ ℤ ⟩ 2 • matJ 33
+      → (A0 + A1 + A2) *ᵥ ones 33 ≡ #⟨ ℤ ⟩ 14 • ones 33
+      → ⊥
+  blocks_false A0 A1 A2 s0 s1 c0 c1 c2 d =
+      let a2t : A2 ᵀ ≡ A1 = sym (ap (λ X. X ᵀ) s1) ∙ Matrix.transpose-transpose A1 in
+      let qs : (A0 + A1 + A2) ᵀ ≡ A0 + A1 + A2 =
+          Matrix.transpose-add (A0 + A1) A2 ∙ ap (λ X. X + A2 ᵀ) (Matrix.transpose-add A0 A1)
+          ∙ ap (λ X. X + A1 ᵀ + A2 ᵀ) s0 ∙ ap (λ X. A0 + X + A2 ᵀ) s1 ∙ ap (λ X. A0 + A2 + X) a2t
+          ∙ by_algebra ℤ ⦃r = Matrix.ring⦄ (reify words) tt in
+      let qq : (A0 + A1 + A2) *ₘ (A0 + A1 + A2) + (A0 + A1 + A2) ≡ #⟨ ℤ ⟩ 12 • 𝟙 + #⟨ ℤ ⟩ 6 • matJ 33 =
+          by_combination (c0 +ᵉ c1 +ᵉ c2) (by_algebra ℤ ⦃r = Matrix.ring⦄ (reify words) tt) in
+      conway_c3 (A0 + A1 + A2) (Zm A0 + E.w • Zm A1 + (E.w * E.w) • Zm A2) qs d qq
+        (herm A0 A1 A2 s0 s1)
+        (MM (Zm A0) (Zm A1) (Zm A2) (mapped0 A0 A1 A2 c0) (mapped1 A0 A1 A2 c1) (mapped2 A0 A1 A2 c2))
+        (cong A0 A1 A2)

@@ -1,0 +1,25 @@
+A k=14 GL=5 v=99 solver=cadical195 flags=al mode=solve units=[1,3-6,8 1,3-6,10]: free pairs 2306 of 4851, vars 1059224, clauses 3205698+2802, build 6s
+RESULT UNSAT 784.1s {'restarts': 13702, 'conflicts': 377944, 'decisions': 621417, 'propagations': 1849067941}
+	Command being timed: "timeout 12275 /home/ubuntu/venv/bin/python -u f7.py 14 cadical195 al solve"
+	User time (seconds): 787.53
+	System time (seconds): 2.21
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 13:09.95
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 841148
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 736091
+	Voluntary context switches: 3
+	Involuntary context switches: 2076
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

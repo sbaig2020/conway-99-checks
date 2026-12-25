@@ -1,0 +1,26 @@
+B k=14 GL=5 v=99 solver=cadical153 frame=f sb=- mode=solve units=[1,3-5,8 1,3-5,9]: free pairs 2306 of 4851, vars 490220, clauses 2072846, build 7s
+RESULT UNSAT 1341.2s {'restarts': 29736, 'conflicts': 663840, 'decisions': 1666381, 'propagations': 2952387888}
+CERT cnf cert/f5_B_f_case4.cnf: vars 490220 clauses 2072846; proof cert/f5_B_f_case4.drat: 308079924 bytes
+	Command being timed: "timeout 6589 /home/ubuntu/venv/bin/python -u f7b.py 14 cadical153 f - solve"
+	User time (seconds): 1326.75
+	System time (seconds): 20.67
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 22:28.98
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 419284
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 566694
+	Voluntary context switches: 170
+	Involuntary context switches: 2030
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 1362752
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

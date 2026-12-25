@@ -1,0 +1,8 @@
+Fri Dec 25 09:28:00 UTC 2026 stage 0: checker controls on F_7 (A als, about 70 s)
+09:29:35 ctl_f7_A_als: check starts
+09:31:28 ctl_f7_A_als: 
+dropped clauses: 1 0;3 0;13 0;15 0;
+negative control: s NOT VERIFIED
+negative control 2: s NOT VERIFIED
+dumped CNF read back: 1509400 clauses; cadical195 says UNSAT 124s
+Fri Dec 25 09:35:37 UTC 2026 stage 0 done

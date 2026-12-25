@@ -1,0 +1,100 @@
+from mathlib.Algebra.Module.LinearMap.Defs use ◌→ₗ⟨◌⟩◌
+from mathlib.Algebra.Ring.Defs use CommRing, IsDomain
+from mathlib.Algebra.Module.LinearMap.Defs use ◌∘ₗ◌
+from mathlib.Data.Matrix.Mul use ◌*ᵥ◌, ◌*ₘ◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix
+from mathlib.Base.Logic use El-nonempty, ∃
+from mathlib.Base.Plain use obtain
+from mathlib.Base.Mere use unbox
+from mathlib.Base.Prop use El, ⟪◌⟫
+from mathlib.Algebra.Group.Defs use sub_self
+from mathlib.Algebra.Group.Basic use sub-zero
+from mathlib.Prelude.Base use ◌∈◌, ap, sym, ◌∙◌, ⟦◌⟧, ◌-◌, Coded, Fin, ℕ, ↥◌, ◌≡◌, 𝟘, 𝟙
+from mathlib.RingTheory.Ideal.Span use IsPrincipalIdealRing
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.ToLin.Matrix use mul_vec_lin
+mod LinearMap where
+  pub from mathlib.Algebra.Module.Submodule.Ker.LinearMap use ker, mem-ker
+  pub from mathlib.Algebra.Module.Submodule.Range.LinearMap use range
+mod Submodule where
+  pub from mathlib.LinearAlgebra.FreeModule.Pid.Submodule use basis_of_pid
+mod Module where
+  pub from mathlib.LinearAlgebra.FreeModule.Basic.Module use Free
+  pub from mathlib.LinearAlgebra.FreeModule.Basic.Module.Free use of_Basis as free_of_basis
+  pub from mathlib.Algebra.Module.Projective.Module.Projective use lifting_property as proj_lift
+mod LinearMap where
+  pub from mathlib.Algebra.Module.Submodule.Range.LinearMap use range_restrict, Surjective-range_restrict
+  pub from mathlib.Algebra.Module.LinearMap.Defs.LinearMap use id
+mod Classical where
+  pub from mathlib.Base.Primitives.Classical use choice
+mod LinearMap where
+  pub from mathlib.Algebra.Module.LinearMap.Defs.LinearMap use sub_apply, comp_apply, id_apply, map-sub, map-zero, zero_apply, ext
+  pub from mathlib.Algebra.Module.Submodule.Range.LinearMap use subtype-comp-range_restrict
+  pub from mathlib.Algebra.Module.Submodule.LinearMap.LinearMap use cod_restrict, cod_restrict_apply
+mod Submodule where
+  pub from mathlib.Algebra.Module.Submodule.LinearMap.Submodule use subtype, subtype_apply
+mod Subtype where
+  pub from mathlib.Core.Core.Subtype use ext
+mod Prf where
+  pub from mathlib.Base.Prop.Prf use of_trunc
+mod Basis where
+  pub from mathlib.LinearAlgebra.Basis.Defs.Basis use equiv_fun
+mod LinearEquiv where
+  pub from mathlib.Algebra.Module.Equiv.Defs.LinearEquiv use symm, coe-to_linear_map, map-zero, apply_symm_apply, symm_apply_apply
+mod LinearMap where
+  pub from mathlib.LinearAlgebra.Matrix.ToLin.LinearMap use to_matrix', to_matrix'-mul_vec, to_matrix'-comp, to_matrix'-id, to_matrix'-to_lin'
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.ToLin.Matrix use to_lin'_apply', mul_vec_lin_apply
+mod Pi where
+  pub from mathlib.LinearAlgebra.StdBasis.Pi use basis_fun
+
+pub kernel_basis {ℓ} : {R : Type ℓ} ⦃cR : Coded R⦄ ⦃rR : CommRing R⦄ ⦃pirR : IsPrincipalIdealRing R⦄ ⦃domR : IsDomain R⦄
+    (n : ℕ) (A : Matrix (Fin n) (Fin n) R) →
+    (r : ℕ) × (B : Matrix (Fin n) (Fin r) R) × (C : Matrix (Fin r) (Fin n) R) ×
+      (C *ₘ B ≡ 𝟙) × (A *ₘ B ≡ 𝟘) × ((x : Fin n → R) → A *ᵥ x ≡ 𝟘 → B *ᵥ (C *ᵥ x) ≡ x)
+kernel_basis {R} ⦃cR⦄ ⦃rR⦄ ⦃pirR⦄ ⦃domR⦄ n A =
+  let f : (Fin n → R) →ₗ⟨ R ⟩ (Fin n → R) = Matrix.mul_vec_lin A in
+  let bV = Submodule.basis_of_pid (Pi.basis_fun R (Fin n)) (LinearMap.ker f) in
+  let bI = Submodule.basis_of_pid (Pi.basis_fun R (Fin n)) (LinearMap.range f) in
+  let fr : Module.Free R (↥ (LinearMap.range f)) = Module.free_of_basis bI.snd in
+  let sec = Module.proj_lift (LinearMap.range_restrict f) (LinearMap.id) (LinearMap.Surjective-range_restrict f) in
+  let ex : ∃ (λ (P : (Fin n → R) →ₗ⟨ R ⟩ (Fin n → R)). El ⟪ ((x : Fin n → R) → ⟦ f ⟧ (⟦ P ⟧ x) ≡ 𝟘) × ((x : Fin n → R) → ⟦ f ⟧ x ≡ 𝟘 → ⟦ P ⟧ x ≡ x) ⟫) =
+    obtain sec λ s hs.
+      let rr = LinearMap.range_restrict f in
+      let S = Submodule.subtype (LinearMap.range f) in
+      let ef : (z : Fin n → R) → ⟦ f ⟧ z ≡ ⟦ S ⟧ (⟦ rr ⟧ z) = λ z. sym (ap (λ g. ⟦ g ⟧ z) (LinearMap.subtype-comp-range_restrict f)) ∙ LinearMap.comp_apply S rr z in
+      let e2 : (y : ↥ (LinearMap.range f)) → ⟦ f ⟧ (⟦ s ⟧ y) ≡ ⟦ S ⟧ y = λ y. ef (⟦ s ⟧ y) ∙ ap (λ t. ⟦ S ⟧ t) (sym (LinearMap.comp_apply rr s y) ∙ ap (λ g. ⟦ g ⟧ y) hs ∙ LinearMap.id_apply y) in
+      let hr : (x : Fin n → R) → ⟦ f ⟧ x ≡ 𝟘 → ⟦ rr ⟧ x ≡ 𝟘 = λ x hx. Subtype.ext (sym (Submodule.subtype_apply (⟦ rr ⟧ x)) ∙ sym (ef x) ∙ hx) in
+      ∣ (LinearMap.id - s ∘ₗ rr, Prf.of_trunc ∣ ((λ x. rw (LinearMap.sub_apply LinearMap.id (s ∘ₗ rr) x, LinearMap.id_apply x, LinearMap.comp_apply s rr x, LinearMap.map-sub f x (⟦ s ⟧ (⟦ rr ⟧ x)), e2 (⟦ rr ⟧ x), sym (ef x)) (sub_self (⟦ f ⟧ x))),
+        (λ x hx. rw (LinearMap.sub_apply LinearMap.id (s ∘ₗ rr) x, LinearMap.id_apply x, LinearMap.comp_apply s rr x, hr x hx, LinearMap.map-zero s) (sub-zero x))) ∣₁) ∣₁ in
+  let pc = Classical.choice (El-nonempty.1 ex) in
+  let p = pc.0 in
+  let hq = unbox pc.1 in
+  let hp1 = hq.0 in
+  let hp2 = hq.1 in
+  let K = LinearMap.ker f in
+  let e = Basis.equiv_fun bV.snd in
+  let mem : (x : Fin n → R) → ⟦ p ⟧ x ∈ K = λ x. LinearMap.mem-ker.1 (hp1 x) in
+  let cr = LinearMap.cod_restrict K p mem in
+  let S = Submodule.subtype K in
+  let P' = e.to_linear_map ∘ₗ cr in
+  let Q = S ∘ₗ (LinearEquiv.symm e).to_linear_map in
+  let appP : (x : Fin n → R) → ⟦ P' ⟧ x ≡ ⟦ e ⟧ (⟦ cr ⟧ x) = λ x. LinearMap.comp_apply e.to_linear_map cr x ∙ ap (λ g. g (⟦ cr ⟧ x)) (LinearEquiv.coe-to_linear_map e) in
+  let appQ : (y : Fin bV.fst → R) → ⟦ Q ⟧ y ≡ (⟦ LinearEquiv.symm e ⟧ y).0 = λ y. LinearMap.comp_apply S (LinearEquiv.symm e).to_linear_map y ∙ Submodule.subtype_apply (⟦ (LinearEquiv.symm e).to_linear_map ⟧ y) ∙ ap (λ t. t.0) (ap (λ g. g y) (LinearEquiv.coe-to_linear_map (LinearEquiv.symm e))) in
+  let fQ : (y : Fin bV.fst → R) → ⟦ f ⟧ (⟦ Q ⟧ y) ≡ 𝟘 = λ y. ap (λ t. ⟦ f ⟧ t) (appQ y) ∙ LinearMap.mem-ker.0 (⟦ LinearEquiv.symm e ⟧ y).1 in
+  let pQ : (y : Fin bV.fst → R) → ⟦ p ⟧ (⟦ Q ⟧ y) ≡ ⟦ Q ⟧ y = λ y. hp2 (⟦ Q ⟧ y) (fQ y) in
+  let crQ : (y : Fin bV.fst → R) → ⟦ cr ⟧ (⟦ Q ⟧ y) ≡ ⟦ LinearEquiv.symm e ⟧ y = λ y. Subtype.ext (LinearMap.cod_restrict_apply K p (⟦ Q ⟧ y) ∙ pQ y ∙ appQ y) in
+  let PQ : (y : Fin bV.fst → R) → ⟦ P' ⟧ (⟦ Q ⟧ y) ≡ y = λ y. appP (⟦ Q ⟧ y) ∙ ap (λ t. ⟦ e ⟧ t) (crQ y) ∙ LinearEquiv.apply_symm_apply e y in
+  let B : Matrix (Fin n) (Fin bV.fst) R = ⟦ LinearMap.to_matrix' {R = R} {m = Fin n} {n = Fin bV.fst} ⟧ Q in
+  let C : Matrix (Fin bV.fst) (Fin n) R = ⟦ LinearMap.to_matrix' {R = R} {m = Fin bV.fst} {n = Fin n} ⟧ P' in
+  let hBv : (y : Fin bV.fst → R) → B *ᵥ y ≡ ⟦ Q ⟧ y = LinearMap.to_matrix'-mul_vec Q in
+  let hCv : (x : Fin n → R) → C *ᵥ x ≡ ⟦ P' ⟧ x = LinearMap.to_matrix'-mul_vec P' in
+  let tmCB = ⟦ LinearMap.to_matrix' {R = R} {m = Fin bV.fst} {n = Fin bV.fst} ⟧ in
+  let tmAB = ⟦ LinearMap.to_matrix' {R = R} {m = Fin n} {n = Fin bV.fst} ⟧ in
+  let tmAA = ⟦ LinearMap.to_matrix' {R = R} {m = Fin n} {n = Fin n} ⟧ in
+  let h1 : C *ₘ B ≡ 𝟙 = sym (LinearMap.to_matrix'-comp P' Q) ∙ ap tmCB (LinearMap.ext (λ y. LinearMap.comp_apply P' Q y ∙ PQ y ∙ sym (LinearMap.id_apply y))) ∙ LinearMap.to_matrix'-id in
+  let eA : tmAA f ≡ A = ap tmAA (sym (Matrix.to_lin'_apply' A)) ∙ LinearMap.to_matrix'-to_lin' A in
+  let h2 : A *ₘ B ≡ 𝟘 = ap (λ M. M *ₘ B) (sym eA) ∙ sym (LinearMap.to_matrix'-comp f Q) ∙ ap tmAB (LinearMap.ext (λ y. LinearMap.comp_apply f Q y ∙ fQ y ∙ sym (LinearMap.zero_apply y))) ∙ LinearEquiv.map-zero (LinearMap.to_matrix' {R = R} {m = Fin n} {n = Fin bV.fst}) in
+  let h3 : (x : Fin n → R) → A *ᵥ x ≡ 𝟘 → B *ᵥ (C *ᵥ x) ≡ x = λ x hx. hBv (C *ᵥ x) ∙ ap (λ t. ⟦ Q ⟧ t) (hCv x) ∙ appQ (⟦ P' ⟧ x) ∙ ap (λ t. (⟦ LinearEquiv.symm e ⟧ t).0) (appP x) ∙ ap (λ t. t.0) (LinearEquiv.symm_apply_apply e (⟦ cr ⟧ x)) ∙ LinearMap.cod_restrict_apply K p x ∙ hp2 x (Matrix.mul_vec_lin_apply A x ∙ hx) in
+  (bV.fst, B, C, h1, h2, h3)

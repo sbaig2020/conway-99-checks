@@ -1,0 +1,2 @@
+A k=14 GL=4 v=99 solver=cadical153 flags=als mode=cover units=[]: free pairs 2682 of 4851, vars 1451208, clauses 4395978+1681, build 2s
+RESULT cover of 3456 cubes: covered (UNSAT) 20.7s

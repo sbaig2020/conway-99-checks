@@ -1,0 +1,12 @@
+deep seed 200 case 0 cube 3495 ERROR TimeoutError  | ['    rec(sel2, st2, N2, cand2)', '  File "/home/ubuntu/indep/core.py", line 541, in rec', '    raise TimeoutError', 'TimeoutError']
+deep seed 200 case 1 cube 3495 ERROR TimeoutError  | ['  [Previous line repeated 1 more time]', '  File "/home/ubuntu/indep/core.py", line 541, in rec', '    raise TimeoutError', 'TimeoutError']
+deep seed 200 case 2 cube 3495 ERROR TimeoutError  | ['    rec(sel2, st2, N2, cand2)', '  File "/home/ubuntu/indep/core.py", line 541, in rec', '    raise TimeoutError', 'TimeoutError']
+deep seed 200 case 3 cube 3495 ERROR TimeoutError  | ['    rec(sel2, st2, N2, cand2)', '  File "/home/ubuntu/indep/core.py", line 541, in rec', '    raise TimeoutError', 'TimeoutError']
+deep seed 200 case 4 seeds 2 cube 3495 block 7 orbits [3, 2, 6, 1, 7] ntypes [12, 12, 632, 608, 12] myS 58 myW 88 engine [88, 88] levelsW [1, 10, 54, 331, 77, 88] levelsS None danger 0 notes 0 tmine 216s ttotal 230s | fk: 0 0 0 0 0 pk: 0 0 0 0 0 0 f3: nodes 331 dead-list 0 no-partner 54288 passed 174 sig: pairs 527195 wild 43 viol 0
+deep seed 200 case 5 seeds 2 cube 3495 block 7 orbits [16, 13, 22, 14, 11, 12] ntypes [8, 8, 632, 616, 580, 8] myS 0 myW 2 engine [2, 2] levelsW [1, 7, 24, 86, 7, 2, 2] levelsS None danger 0 notes 3 tmine 141s ttotal 1348s | fk: 0 0 0 0 0 0 pk: 0 0 0 68 9 0 0 f3: nodes 89 dead-list 4 no-partner 11446 passed 219 sig: pairs 325429 wild 21 viol 0
+   cinv flags 3 incomplete
+   cinv: block size 3 gives 3 leaves, block size 6 gives 2
+   cinv_v3 flags 3 incomplete
+deep seed 200 case 0 seeds 2 cube 2228 block 3 orbits [4, 2, 7, 6, 5] ntypes [8, 8, 1094, 8, 878] myS 1 myW 3 engine [3, 3] levelsW [1, 6, 18, 52, 3, 3] levelsS None danger 0 notes 0 tmine 18s ttotal 19s | fk: 0 0 0 0 0 pk: 0 0 0 0 0 0 f3: nodes 52 dead-list 0 no-partner 3878 passed 18 sig: pairs 34003 wild 3 viol 0
+deep seed 200 case 1 seeds 2 cube 2228 block 3 orbits [8, 1, 9, 6, 4] ntypes [12, 878, 12, 1094, 12] myS 48 myW 86 engine [86, 86] levelsW [1, 10, 80, 307, 71, 86] levelsS None danger 0 notes 0 tmine 277s ttotal 291s | fk: 0 0 0 0 0 pk: 0 0 0 0 0 0 f3: nodes 307 dead-list 0 no-partner 43313 passed 183 sig: pairs 660693 wild 49 viol 0
+deep seed 200 case 2 seeds 2 cube 2228 block 3 orbits [5, 2, 4, 0, 8] ntypes [16, 864, 16, 940, 16] myS 104 myW 168 engine [168, 168] levelsW [1, 13, 95, 419, 150, 168] levelsS None danger 0 notes 0 tmine 182s ttotal 201s | fk: 0 0 0 0 0 pk: 0 0 0 0 0 0 f3: nodes 420 dead-list 0 no-partner 47518 passed 391 sig: pairs 495132 wild 37 viol 0

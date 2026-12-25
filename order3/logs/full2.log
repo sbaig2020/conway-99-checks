@@ -1,0 +1,57 @@
+src/Eis.antt:300:82: note: `reify` stands in text that others read or unfold, so the expressions that it found are part of what others read. (in `E.star_ring`)
+  To choose them yourself, write them in place of the call
+src/Eis.antt:300:109: note: `reify` stands in text that others read or unfold, so the expressions that it found are part of what others read. (in `E.star_ring`)
+  To choose them yourself, write them in place of the call
+src/Eis.antt:304:39: note: `reify` stands in text that others read or unfold, so the expressions that it found are part of what others read. (in `E.star_ring`)
+  To choose them yourself, write them in place of the call
+src/Eis.antt:304:66: note: `reify` stands in text that others read or unfold, so the expressions that it found are part of what others read. (in `E.star_ring`)
+  To choose them yourself, write them in place of the call
+src/Eis.antt:306:82: note: `reify` stands in text that others read or unfold, so the expressions that it found are part of what others read. (in `E.star_ring`)
+  To choose them yourself, write them in place of the call
+src/Eis.antt:306:109: note: `reify` stands in text that others read or unfold, so the expressions that it found are part of what others read. (in `E.star_ring`)
+  To choose them yourself, write them in place of the call
+src/Eis.antt:390:79: note: `reify` stands in text that others read or unfold, so the expressions that it found are part of what others read. (in `E.euclidean_domain`)
+  To choose them yourself, write them in place of the call
+src/Eis.antt:487:5: note: `simp` made 1 round(s) on the goal and never applied `Int.cast-add { R = R }` (in `E.cast_conj_gen`)
+src/Eis.antt:508:8: note: `rw` left 10 of the 14 occurrences: rewriting them would make the goal ill typed, since the type of another term depends on them (in `E.zeta-sq`)
+src/Eis.antt:596:13: note: `rw` left 2 of the 4 occurrences: rewriting them would make the hypothesis's type ill typed, since the type of another term depends on them (in `E.zeta-ne-one`)
+src/Eis.antt: 104 declaration(s) admitted, 0 rejected, 0 with holes
+src/Kernel.antt:83:67: note: large solution: the implicit argument {a} of `◌∙◌` was filled in with a large term (33878 steps to write out), and so was {c} (7730 steps) beside it
+  giving {a} yourself, as `◌∙◌ {a = …}`, with the operator written before its operands (braces cannot stand between an operator's parts), and giving the other in its own place, may make this declaration much cheaper to check (in `kernel_basis`)
+src/Kernel.antt:99:86: note: large solution: the implicit argument {x} of `ap` was filled in with a large term too (8953 steps) (in `kernel_basis`)
+src/Kernel.antt:96:25: note: large solution: the implicit argument {b} of `sym` was filled in with a large term too (8648 steps), and so was {a} (8628 steps) beside it (in `kernel_basis`)
+src/Kernel.antt:88:80: note: large solution: the implicit argument {x} of `ap` was filled in with a large term too (8215 steps) (in `kernel_basis`)
+src/Kernel.antt:99:132: note: large solution: the implicit argument {y} of `ap` was filled in with a large term too (8183 steps), and so was {x} (7770 steps) beside it (in `kernel_basis`)
+src/Kernel.antt:87:87: note: large solution: the implicit argument {a1} of `Subtype.ext` was filled in with a large term too (7965 steps) (this declaration has more large solutions than the 9 that its notes list) (in `kernel_basis`)
+src/Kernel.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+src/Gram.antt: 2 declaration(s) admitted, 0 rejected, 0 with holes
+src/Ident.antt:6:37: warning: 9 names that this file's `use` lines bring in are used by nothing in it: `star_trivial`, `𝟘`, `int_arith` and 6 more: take them off those lines (`antt check src/Ident.antt` says where)
+src/Ident.antt: 21 declaration(s) admitted, 0 rejected, 0 with holes
+src/Pos.antt: 3 declaration(s) admitted, 0 rejected, 0 with holes
+src/NT.antt:10:47: warning: 2 names that this file's `use` lines bring in are used by nothing in it: `◌+◌`, `◌^◌`: take them off those lines (`antt check src/NT.antt` says where)
+src/NT.antt: 16 declaration(s) admitted, 0 rejected, 0 with holes
+src/Index.antt:9:93: warning: 7 names that this file's `use` lines bring in are used by nothing in it: `by_noncomm_ring`, `as_written`, `◌*ᵉ◌` and 4 more: take them off those lines (`antt check src/Index.antt` says where)
+src/Index.antt: 55 declaration(s) admitted, 0 rejected, 0 with holes
+src/F3.antt:37:5: note: `rw⁻¹` left 8 of the 9 occurrences: rewriting them would make the goal ill typed, since the type of another term depends on them (in `rank_le`)
+src/F3.antt: 7 declaration(s) admitted, 0 rejected, 0 with holes
+src/Link.antt:104:50: note: `Matrix.smul` is an `abbrev` with no `unfolding` line of its own, so it unfolds everywhere already: on this `unfolding` line the name does nothing and can go (in `N_red`)
+src/Link.antt:3:41: warning: 5 names that this file's `use` lines bring in are used by nothing in it: `↑ℤ◌`, `#◌`, `star` and 2 more: take them off those lines (`antt check src/Link.antt` says where)
+src/Link.antt: 14 declaration(s) admitted, 0 rejected, 0 with holes
+src/Main.antt:13:45: warning: 9 names that this file's `use` lines bring in are used by nothing in it: `#◌`, `star`, `StarRing` and 6 more: take them off those lines (`antt check src/Main.antt` says where)
+src/Main.antt: 15 declaration(s) admitted, 0 rejected, 0 with holes
+src/Blocks.antt:6:45: warning: 12 names that this file's `use` lines bring in are used by nothing in it: `#◌`, `ℕ↑`, `StarRing` and 9 more: take them off those lines (`antt check src/Blocks.antt` says where)
+src/Blocks.antt: 25 declaration(s) admitted, 0 rejected, 0 with holes
+src/Graph.antt:1:45: warning: 9 names that this file's `use` lines bring in are used by nothing in it: `#◌`, `ℕ↑`, `subst` and 6 more: take them off those lines (`antt check src/Graph.antt` says where)
+src/Graph.antt: 57 declaration(s) admitted, 0 rejected, 0 with holes
+src/Orbits.antt: 19 declaration(s) admitted, 0 rejected, 0 with holes
+src/Final.antt:4:63: warning: 2 names that this file's `use` lines bring in are used by nothing in it: `SimpleGraph-Adj`, `∃`: take them off those lines (`antt check src/Final.antt` says where)
+src/Final.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes
+src/Sanity.antt:5:22: warning: 18 names that this file's `use` lines bring in are used by nothing in it: `conway_c3`, `ℕ↑`, `CommRing` and 15 more: take them off those lines (`antt check src/Sanity.antt` says where)
+src/Sanity.antt: 35 declaration(s) admitted, 0 rejected, 0 with holes
+antt-project.json: library `conway`: 16 module(s), 375 declaration(s) admitted, 0 not, with 3520 module(s) of its dependencies (3520 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 226671 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 16 module(s), 375 declaration(s) admitted, 0 not, in 147.61 s
+antt-project.json: what was checked declares or rests on 2 axioms, which nothing proves:
+antt-project.json: axiom: Prim.Axiom.lem
+antt-project.json: axiom: coded.Choice.eps
+EXIT=0

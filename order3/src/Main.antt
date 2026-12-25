@@ -1,0 +1,200 @@
+from conway.Eis use E
+from conway.Eis.E use coded as E-coded, comm_ring as E-comm_ring, euclidean_domain as E-euclidean_domain, has_star as E-has_star, nontrivial as E-nontrivial, star_ring as E-star_ring
+from conway.Kernel use kernel_basis
+from conway.Gram use gram_identity, gram_identity_int
+from conway.Ident use nbk_identity, nbk_identity_int, matN, matNW, matJ, ones, matN_symm, matNW_symm, matN_sq, matNW_sq, ident_E, star_7
+from conway.Pos use pos_int, pos_transport
+from conway.NT use nt_contra
+from conway.Index use index_rel
+from conway.F3 use f3_rank, f3_det, three_prime
+from mathlib.Prelude.Base use subst
+from conway.Link use mod3_link
+from mathlib.Algebra.Arithmetic.Int use ℤ↑
+from mathlib.Algebra.Arithmetic.NatCast use #◌, #⟨◌⟩, ℕ↑
+from mathlib.Algebra.Notation.Defs use star
+from mathlib.Algebra.Ring.Defs use CommRing, IsDomain
+from mathlib.Algebra.Star.Basic use StarRing
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌, ◌*ᵥ◌
+from mathlib.Data.ZMod.Defs use ZMod
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.ConjTranspose use ◌ᴴ
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.Prelude.Base use refl, ℤ, Coded, Fin, ℕ, 𝟙, 𝟘, ◌•◌, ◌≡◌, ⇓, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌^ₙ◌, ∃, obtain, ⟦◌⟧, ap, sym, ◌∙◌
+from mathlib.RingTheory.Ideal.Span use IsPrincipalIdealRing
+from mathlib.Data.Fintype.Card.Fintype use card-Fin
+from mathlib.Algebra.Ring.Hom.Defs use ◌→+*◌
+from mathlib.Algebra.Group.Defs use sub_self
+from mathlib.Algebra.Group.Basic use sub-eq-zero
+from mathlib.Algebra.Group.Monoid use mul-one
+from mathlib.Algebra.Group.Action.Defs use smul-eq-mul
+from mathlib.Data.Int.Cast.Lemmas use zsmul-eq-mul, map-int_cast
+from mathlib.Algebra.GroupWithZero.Basic use pow-ne-zero
+from mathlib.Algebra.Group.Monoid use one-pow
+from mathlib.Basic.Complex.Basic use ℂ
+from mathlib.Basic.Real.Basic use ℝ
+from mathlib.Analysis.Complex.Order use Complex-partial_order
+from mathlib.Analysis.Complex.Basic use Complex-rc_like
+from mathlib.Algebra.GroupWithZero.Defs use mul-zero
+from conway.F3 use two_ne
+from mathlib.SolverAdapter.Steps.Decide use by_decide, computes
+from mathlib.SolverAdapter.Calls use as_written, found, in_ring, ring_using, terms, ◌⨾◌
+from std.Logic use ◌≢◌
+mod Int where
+  pub from mathlib.Data.Int.Cast.Basic.Int use cast-of_nat, cast-one
+  pub from mathlib.Algebra.Ring.Int.Defs.Int use cast-mul, cast-pow
+  pub from mathlib.Algebra.Order.Ring.Cast.Int use cast-pos
+  pub from mathlib.Data.Int.Cast.Lemmas.Int use cast_ring_hom
+mod RingHom where
+  pub from mathlib.LinearAlgebra.Matrix.Determinant.Basic.RingHom use map-det, map_matrix_apply
+mod Complex where
+  pub from mathlib.Basic.Complex.Basic.Complex use int_cast-re
+mod E where
+  pub from conway.Eis.E use conj, rho, pi, conj-fixed, int_cast-val, star-eq, iota, iota-conj
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.Determinant.Basic.Matrix use det, det-mul, det-smul, det-one, det-conj_transpose
+  pub from mathlib.Data.Matrix.Mul.Matrix use mul_assoc
+  pub from mathlib.Data.Matrix.Mul.Matrix use sub-mul, smul-mul, one-mul, mul_vec-sub, smul-mul_vec, one-mul_vec, sub-mul_vec
+  pub from mathlib.LinearAlgebra.Matrix.ConjTranspose.Matrix use conj_transpose-conj_transpose, conj_transpose-mul
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use map, of_apply, ext, smul_apply
+
+mod _ {ℓ} {R : Type ℓ} ⦃cR : Coded R⦄ ⦃rR : CommRing R⦄ ⦃pirR : IsPrincipalIdealRing R⦄ ⦃domR : IsDomain R⦄ (n : ℕ) where
+  pub kb_lam : (N : Matrix (Fin n) (Fin n) R) (lam : R)
+      → (r : ℕ) × (B : Matrix (Fin n) (Fin r) R) × (C : Matrix (Fin r) (Fin n) R) × (C *ₘ B ≡ 𝟙) × (N *ₘ B ≡ lam • B)
+        × ((x : Fin n → R) → N *ᵥ x ≡ lam • x → B *ᵥ (C *ᵥ x) ≡ x)
+  kb_lam N lam =
+      let k = kernel_basis n (N - lam • 𝟙) in
+      let e1 = Matrix.sub-mul N (lam • 𝟙) k.1 in
+      let e2 = Matrix.smul-mul lam 𝟙 k.1 in
+      let e3 = Matrix.one-mul k.1 in
+      let h4 : N *ₘ k.1 ≡ lam • k.1 = sub-eq-zero.0 (sym (ap (λ X. N *ₘ k.1 - X) (e2 ∙ ap (λ Y. lam • Y) e3)) ∙ sym e1 ∙ k.4) in
+      let h5 : (x : Fin n → R) → N *ᵥ x ≡ lam • x → k.1 *ᵥ (k.2 *ᵥ x) ≡ x = λ x hx. k.5 x (Matrix.sub-mul_vec N (lam • 𝟙) x ∙ ap (λ y. y - (lam • 𝟙) *ᵥ x) hx ∙ ap (λ y. lam • x - y) (Matrix.smul-mul_vec lam 𝟙 x ∙ ap (λ y. lam • y) (Matrix.one-mul_vec x)) ∙ sub_self (lam • x)) in
+      (k.0, k.1, k.2, k.3, h4, h5)
+
+mod _ {ℓ} {R : Type ℓ} ⦃cR : Coded R⦄ ⦃cr : CommRing R⦄ (r : ℕ) where
+  pub det_prod : (X Y : Matrix (Fin r) (Fin r) R) (lam : R) → X *ₘ Y ≡ lam • 𝟙
+      → Matrix.det X * Matrix.det Y ≡ lam ^ₙ r
+  det_prod X Y lam h =
+      let a1 = Matrix.det-smul (𝟙 {α = Matrix (Fin r) (Fin r) R}) lam in
+      let a2 = rw (card-Fin r, Matrix.det-one, mul-one) at a1 in
+      sym (Matrix.det-mul X Y) ∙ ap Matrix.det h ∙ a2
+
+int_inj_E : (a b : ℤ) → ℤ↑ {R = E} a ≡ ℤ↑ b → a ≡ b
+int_inj_E a b h = ap (λ z. z.re) (sym (E.int_cast-val a) ∙ h ∙ E.int_cast-val b)
+
+mod _ (n r : ℕ) where
+  pub zside : (N : Matrix (Fin n) (Fin n) ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (C : Matrix (Fin r) (Fin n) ℤ) (lam : ℤ)
+      → N ᵀ ≡ N → N *ₘ N ≡ lam • N → C *ₘ B ≡ 𝟙 → N *ₘ B ≡ lam • B
+      → ((x : Fin n → ℤ) → N *ᵥ x ≡ lam • x → B *ᵥ (C *ᵥ x) ≡ x)
+      → (𝟘 < Matrix.det (B ᵀ *ₘ B)) × (Matrix.det (B ᵀ *ₘ B) * Matrix.det (C *ₘ N *ₘ C ᵀ) ≡ lam ^ₙ r)
+        × (N ≡ B *ₘ (C *ₘ N *ₘ C ᵀ) *ₘ B ᵀ)
+  zside N B C lam hN hNN hCB hNB hk =
+      ( pos_int n r B C hCB
+      , det_prod r (B ᵀ *ₘ B) (C *ₘ N *ₘ C ᵀ) lam (gram_identity_int n r N B C lam hN hNN hCB hNB hk)
+      , nbk_identity_int n r N B C lam hN hNN hCB hk )
+
+  pub eside : (N' : Matrix (Fin n) (Fin n) E) (B' : Matrix (Fin n) (Fin r) E) (C' : Matrix (Fin r) (Fin n) E)
+      → N' ᴴ ≡ N' → N' *ₘ N' ≡ #⟨ E ⟩ 7 • N' → C' *ₘ B' ≡ 𝟙 → N' *ₘ B' ≡ #⟨ E ⟩ 7 • B'
+      → ((x : Fin n → E) → N' *ᵥ x ≡ #⟨ E ⟩ 7 • x → B' *ᵥ (C' *ᵥ x) ≡ x)
+      → ((δ κ : ℤ) → 𝟘 < δ → δ * κ ≡ #⟨ ℤ ⟩ 7 ^ₙ r → Matrix.det (B' ᴴ *ₘ B') ≡ ℤ↑ {R = E} δ
+          → Matrix.det (C' *ₘ N' *ₘ C' ᴴ) ≡ ℤ↑ {R = E} κ → N' ≡ B' *ₘ (C' *ₘ N' *ₘ C' ᴴ) *ₘ B' ᴴ → ⊥)
+      → ⊥
+  eside N' B' C' hN hNN hCB hNB hk cont =
+      let gi = gram_identity n r N' B' C' (#⟨ E ⟩ 7) hN hNN star_7 hCB hNB hk in
+      let dp = det_prod r (B' ᴴ *ₘ B') (C' *ₘ N' *ₘ C' ᴴ) (#⟨ E ⟩ 7) gi in
+      let hX : (B' ᴴ *ₘ B') ᴴ ≡ B' ᴴ *ₘ B' = Matrix.conj_transpose-mul (B' ᴴ) B' ∙ ap (λ X. B' ᴴ *ₘ X) (Matrix.conj_transpose-conj_transpose B') in
+      let hY : (C' *ₘ N' *ₘ C' ᴴ) ᴴ ≡ C' *ₘ N' *ₘ C' ᴴ =
+          Matrix.conj_transpose-mul (C' *ₘ N') (C' ᴴ) ∙ ap (λ X. X *ₘ (C' *ₘ N') ᴴ) (Matrix.conj_transpose-conj_transpose C')
+          ∙ ap (λ X. C' *ₘ X) (Matrix.conj_transpose-mul C' N') ∙ ap (λ X. C' *ₘ (X *ₘ C' ᴴ)) hN ∙ sym (Matrix.mul_assoc C' N' (C' ᴴ)) in
+      let fX : E.conj (Matrix.det (B' ᴴ *ₘ B')) ≡ Matrix.det (B' ᴴ *ₘ B') = sym (E.star-eq _) ∙ sym (Matrix.det-conj_transpose _) ∙ ap Matrix.det hX in
+      let fY : E.conj (Matrix.det (C' *ₘ N' *ₘ C' ᴴ)) ≡ Matrix.det (C' *ₘ N' *ₘ C' ᴴ) = sym (E.star-eq _) ∙ sym (Matrix.det-conj_transpose _) ∙ ap Matrix.det hY in
+      obtain (E.conj-fixed _ fX) λ δ hδ.
+      obtain (E.conj-fixed _ fY) λ κ hκ.
+      let dp2 : ℤ↑ {R = E} δ * ℤ↑ {R = E} κ ≡ #⟨ E ⟩ 7 ^ₙ r = rw (hδ, hκ) at dp in
+      let e3 = rw (← Int.cast-mul, ← Int.cast-of_nat {R = E} 7, ← Int.cast-pow) at dp2 in
+      let hmul : δ * κ ≡ #⟨ ℤ ⟩ 7 ^ₙ r = int_inj_E (δ * κ) (#⟨ ℤ ⟩ 7 ^ₙ r) e3 in
+      let pt = pos_transport E.iota (λ z. ap (λ w. ⟦ E.iota ⟧ w) (E.star-eq z) ∙ E.iota-conj z) n r B' C' hCB (ℤ↑ {R = E} δ) hδ in
+      let p1 = rw (map-int_cast {F = E →+* ℂ} E.iota δ, Complex.int_cast-re) at pt.0 in
+      cont δ κ ((Int.cast-pos {R = ℝ}).0 p1) hmul hδ hκ (nbk_identity n r N' B' C' (#⟨ E ⟩ 7) hN hNN hCB hk)
+
+mod _ (r : ℕ) where
+  pub det_mapZ : (X : Matrix (Fin r) (Fin r) ℤ) → Matrix.det (Matrix.map X (λ x. ℤ↑ {R = ZMod 3} x)) ≡ ℤ↑ {R = ZMod 3} (Matrix.det X)
+  unfolding mathlib.Basic.FunLike.Basic.DFunLike.coe
+  det_mapZ X = sym (RingHom.map-det (Int.cast_ring_hom (ZMod 3)) X ∙ ap Matrix.det (RingHom.map_matrix_apply (Int.cast_ring_hom (ZMod 3)) X))
+
+  pub det_mapE : (X : Matrix (Fin r) (Fin r) E) → Matrix.det (Matrix.map X (λ x. ⟦ E.rho ⟧ x)) ≡ ⟦ E.rho ⟧ (Matrix.det X)
+  unfolding mathlib.Basic.FunLike.Basic.DFunLike.coe
+  det_mapE X = sym (RingHom.map-det E.rho X ∙ ap Matrix.det (RingHom.map_matrix_apply E.rho X))
+
+c77 : #⟨ ZMod 3 ⟩ 77 ≡ #⟨ ZMod 3 ⟩ 2
+c77 = by_decide (unfold computes in refl)
+
+c7 : #⟨ ZMod 3 ⟩ 7 ≡ 𝟙
+c7 = by_decide (unfold computes in refl)
+
+one_ne : ◌≢◌ {A = ZMod 3} 𝟙 𝟘
+one_ne = by_decide (unfold computes in refl)
+
+mod _ (r r' : ℕ) where
+  pub f3_fin : r ≡ r' → (Kb : Matrix (Fin r) (Fin r) (ZMod 3)) (Kb' : Matrix (Fin r') (Fin r') (ZMod 3)) (P : Matrix (Fin r) (Fin r') (ZMod 3)) (delta delta' : ZMod 3)
+      → Kb ≡ #⟨ ZMod 3 ⟩ 2 • (P *ₘ Kb' *ₘ P ᵀ) → delta * Matrix.det Kb ≡ #⟨ ZMod 3 ⟩ 2 ^ₙ r → delta' * Matrix.det Kb' ≡ 𝟙
+      → Matrix.det Kb ≢ 𝟘 → Matrix.det Kb' ≢ 𝟘 → delta ≡ delta'
+  f3_fin e = subst (λ x. (Kb : Matrix (Fin r) (Fin r) (ZMod 3)) (Kb' : Matrix (Fin x) (Fin x) (ZMod 3)) (P : Matrix (Fin r) (Fin x) (ZMod 3)) (delta delta' : ZMod 3)
+      → Kb ≡ #⟨ ZMod 3 ⟩ 2 • (P *ₘ Kb' *ₘ P ᵀ) → delta * Matrix.det Kb ≡ #⟨ ZMod 3 ⟩ 2 ^ₙ r → delta' * Matrix.det Kb' ≡ 𝟙
+      → Matrix.det Kb ≢ 𝟘 → Matrix.det Kb' ≢ 𝟘 → delta ≡ delta') e (λ Kb Kb' P delta delta' h h1 h2 d d'. f3_det r Kb Kb' P delta delta' h h1 h2 d d')
+
+  pub f3_comb : (Kz : Matrix (Fin r) (Fin r) ℤ) (KE : Matrix (Fin r') (Fin r') E)
+      (P : Matrix (Fin r) (Fin r') (ZMod 3)) (P' : Matrix (Fin r') (Fin r) (ZMod 3)) (d δ κ : ℤ)
+      → Matrix.map Kz (λ x. ℤ↑ {R = ZMod 3} x) ≡ #⟨ ZMod 3 ⟩ 2 • (P *ₘ Matrix.map KE (λ x. ⟦ E.rho ⟧ x) *ₘ P ᵀ)
+      → Matrix.map KE (λ x. ⟦ E.rho ⟧ x) ≡ #⟨ ZMod 3 ⟩ 2 • (P' *ₘ Matrix.map Kz (λ x. ℤ↑ {R = ZMod 3} x) *ₘ P' ᵀ)
+      → d * Matrix.det Kz ≡ #⟨ ℤ ⟩ 77 ^ₙ r → δ * κ ≡ #⟨ ℤ ⟩ 7 ^ₙ r' → Matrix.det KE ≡ ℤ↑ {R = E} κ
+      → ℤ↑ {R = ZMod 3} d ≡ ℤ↑ {R = ZMod 3} δ
+  f3_comb Kz KE P P' d δ κ h1 h2 hd hδ hK =
+      let dZ = det_mapZ r Kz in
+      let dE : Matrix.det (Matrix.map KE (λ x. ⟦ E.rho ⟧ x)) ≡ ℤ↑ {R = ZMod 3} κ = det_mapE r' KE ∙ ap (λ t. ⟦ E.rho ⟧ t) hK ∙ map-int_cast {F = E →+* ZMod 3} E.rho κ in
+      let e1 = ap (λ z. ℤ↑ {R = ZMod 3} z) hd in
+      let c1 : ℤ↑ {R = ZMod 3} d * ℤ↑ {R = ZMod 3} (Matrix.det Kz) ≡ #⟨ ZMod 3 ⟩ 2 ^ₙ r = rw (Int.cast-mul, Int.cast-pow, Int.cast-of_nat, c77) at e1 in
+      let e2 = ap (λ z. ℤ↑ {R = ZMod 3} z) hδ in
+      let c2 : ℤ↑ {R = ZMod 3} δ * ℤ↑ {R = ZMod 3} κ ≡ 𝟙 = rw (Int.cast-mul, Int.cast-pow, Int.cast-of_nat, c7, one-pow) at e2 in
+      let c1' : ℤ↑ {R = ZMod 3} d * Matrix.det (Matrix.map Kz (λ x. ℤ↑ {R = ZMod 3} x)) ≡ #⟨ ZMod 3 ⟩ 2 ^ₙ r = ap (λ y. ℤ↑ {R = ZMod 3} d * y) dZ ∙ c1 in
+      let c2' : ℤ↑ {R = ZMod 3} δ * Matrix.det (Matrix.map KE (λ x. ⟦ E.rho ⟧ x)) ≡ 𝟙 = ap (λ y. ℤ↑ {R = ZMod 3} δ * y) dE ∙ c2 in
+      let nz1 : Matrix.det (Matrix.map Kz (λ x. ℤ↑ {R = ZMod 3} x)) ≢ 𝟘 = λ z. pow-ne-zero r two_ne (sym c1' ∙ ap (λ y. ℤ↑ {R = ZMod 3} d * y) z ∙ mul-zero _) in
+      let nz2 : Matrix.det (Matrix.map KE (λ x. ⟦ E.rho ⟧ x)) ≢ 𝟘 = λ z. one_ne (sym c2' ∙ ap (λ y. ℤ↑ {R = ZMod 3} δ * y) z ∙ mul-zero _) in
+      let rk = f3_rank r r' (Matrix.map Kz (λ x. ℤ↑ {R = ZMod 3} x)) (Matrix.map KE (λ x. ⟦ E.rho ⟧ x)) P P' h1 h2 nz1 nz2 in
+      f3_fin rk (Matrix.map Kz (λ x. ℤ↑ {R = ZMod 3} x)) (Matrix.map KE (λ x. ⟦ E.rho ⟧ x)) P (ℤ↑ {R = ZMod 3} d) (ℤ↑ {R = ZMod 3} δ) h1 c1' c2' nz1 nz2
+
+mod _ (n : ℕ) where
+  pub bridge4 : (M : Matrix (Fin n) (Fin n) E) → M + #⟨ E ⟩ 4 • 𝟙 ≡ M + #⟨ ℤ ⟩ 4 • 𝟙
+  bridge4 M = ap (λ X. M + X) (Matrix.ext (λ i j.
+      Matrix.smul_apply (#⟨ E ⟩ 4) 𝟙 i j ∙ smul-eq-mul _ _
+      ∙ sym (Matrix.smul_apply (#⟨ ℤ ⟩ 4) 𝟙 i j ∙ zsmul-eq-mul _ _ ∙ ap (λ c. c * ⇓ (𝟙 {α = Matrix (Fin n) (Fin n) E}) i j) (Int.cast-of_nat {R = E} 4))))
+
+mod _ (n : ℕ) where
+  pub main_gen : ℕ↑ {R = ℤ} n ≡ #⟨ ℤ ⟩ 33 → (Q : Matrix (Fin n) (Fin n) ℤ) (M : Matrix (Fin n) (Fin n) E)
+      → Q ᵀ ≡ Q → Q *ᵥ ones n ≡ #⟨ ℤ ⟩ 14 • ones n → Q *ₘ Q + Q ≡ #⟨ ℤ ⟩ 12 • 𝟙 + #⟨ ℤ ⟩ 6 • matJ n
+      → M ᴴ ≡ M → M *ₘ M + M ≡ #⟨ E ⟩ 12 • 𝟙
+      → ((i j : Fin n) → ∃ λ (c : E). ℤ↑ (⇓ Q i j) - ⇓ M i j ≡ E.pi * c) → ⊥
+  main_gen hn Q M hQs hQ1 hQ2 hMh hM2 hc =
+      let hN = matN_symm n Q hQs in
+      let hNN = matN_sq n Q hn hQs hQ1 hQ2 in
+      let hNW = matNW_symm n Q hQs in
+      let hNWW = matNW_sq n Q hn hQs hQ1 hQ2 in
+      let hE0 = ident_E n M hMh hM2 in
+      let N' : Matrix (Fin n) (Fin n) E = M + #⟨ ℤ ⟩ 4 • 𝟙 in
+      let hE = rw (bridge4 n M) at hE0 in
+      let kN = kb_lam n (matN n Q) (#⟨ ℤ ⟩ 77) in
+      let kW = kb_lam n (matNW n Q) (#⟨ ℤ ⟩ 21) in
+      let kE = kb_lam n N' (#⟨ E ⟩ 7) in
+      let zN = zside n kN.0 (matN n Q) kN.1 kN.2 (#⟨ ℤ ⟩ 77) hN hNN kN.3 kN.4 kN.5 in
+      let zW = zside n kW.0 (matNW n Q) kW.1 kW.2 (#⟨ ℤ ⟩ 21) hNW hNWW kW.3 kW.4 kW.5 in
+      eside n kE.0 N' kE.1 kE.2 hE.0 hE.1 kE.3 kE.4 kE.5 (λ δ κ hδ hδκ hdδ hκ hNE.
+        let ix = index_rel n kN.0 kW.0 hn Q hQs hQ1 hQ2 kN.1 kN.2 kN.3 kN.4 kN.5 kW.1 kW.2 kW.3 kW.4 kW.5 in
+        let ml = mod3_link n kN.0 kE.0 Q (matN n Q) (matJ n) M N' kN.1 kN.2 kE.1 kE.2 hc hMh (λ i j. Matrix.of_apply (λ _ _. 𝟙) i j) refl refl kN.3 zN.2 kE.3 hNE in
+        nt_contra (Matrix.det (kN.1 ᵀ *ₘ kN.1)) δ ix.0 (Matrix.det (kW.1 ᵀ *ₘ kW.1)) (Matrix.det (kN.2 *ₘ matN n Q *ₘ kN.2 ᵀ)) (Matrix.det (kW.2 *ₘ matNW n Q *ₘ kW.2 ᵀ)) κ kN.0 kW.0 kE.0
+          zN.0 zN.1 zW.1 ix.1 hδ hδκ
+          (f3_comb kN.0 kE.0 (kN.2 *ₘ matN n Q *ₘ kN.2 ᵀ) (kE.2 *ₘ N' *ₘ kE.2 ᴴ) (Matrix.map kN.2 (λ x. ℤ↑ {R = ZMod 3} x) *ₘ Matrix.map kE.1 (λ x. ⟦ E.rho ⟧ x)) (Matrix.map kE.2 (λ x. ⟦ E.rho ⟧ x) *ₘ Matrix.map kN.1 (λ x. ℤ↑ {R = ZMod 3} x)) (Matrix.det (kN.1 ᵀ *ₘ kN.1)) δ κ ml.0 ml.1 zN.1 hδκ hκ))
+
+pub conway_c3 : (Q : Matrix (Fin 33) (Fin 33) ℤ) (M : Matrix (Fin 33) (Fin 33) E)
+    → Q ᵀ ≡ Q → Q *ᵥ ones 33 ≡ #⟨ ℤ ⟩ 14 • ones 33 → Q *ₘ Q + Q ≡ #⟨ ℤ ⟩ 12 • 𝟙 + #⟨ ℤ ⟩ 6 • matJ 33
+    → M ᴴ ≡ M → M *ₘ M + M ≡ #⟨ E ⟩ 12 • 𝟙
+    → ((i j : Fin 33) → ∃ λ (c : E). ℤ↑ (⇓ Q i j) - ⇓ M i j ≡ E.pi * c) → ⊥
+conway_c3 = main_gen 33 refl

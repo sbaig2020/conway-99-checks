@@ -1,0 +1,43 @@
+from mathlib.Algebra.Notation.Defs use star
+from mathlib.Algebra.Star.Basic use star_trivial
+from mathlib.Algebra.Ring.Defs use CommRing
+from mathlib.Algebra.Star.Basic use StarRing
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌, ◌*ᵥ◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.ConjTranspose use ◌ᴴ
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.Prelude.Base use ℤ,  ap, fun_ext, sym, ◌∙◌, ⇓, Coded, Fin, ℕ, 𝟙, ◌•◌, ◌≡◌
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.ConjTranspose.Matrix use conj_transpose-eq-transpose_of_trivial, conj_transpose-mul, conj_transpose-smul, conj_transpose-one
+  pub from mathlib.Data.Matrix.Mul.Matrix use mul_assoc, smul-mul, mul-smul
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use ext, smul, unwrap, wrap
+  unfoldable pub from mathlib.Data.Matrix.Mul.Matrix use mul_vec
+
+mod _ {ℓ} {R : Type ℓ} ⦃cR : Coded R⦄ ⦃cr : CommRing R⦄ ⦃sr : StarRing R⦄ (n r : ℕ) where
+  pub gram_identity : (N : Matrix (Fin n) (Fin n) R) (B : Matrix (Fin n) (Fin r) R)
+      (C : Matrix (Fin r) (Fin n) R) (lam : R)
+      → N ᴴ ≡ N → N *ₘ N ≡ lam • N → star lam ≡ lam → C *ₘ B ≡ 𝟙 → N *ₘ B ≡ lam • B
+      → ((x : Fin n → R) → N *ᵥ x ≡ lam • x → B *ᵥ (C *ᵥ x) ≡ x)
+      → (B ᴴ *ₘ B) *ₘ (C *ₘ N *ₘ C ᴴ) ≡ lam • 𝟙
+  unfolding Matrix.mul_vec Matrix.unwrap Matrix.wrap
+  gram_identity N B C lam hN hNN hlam hCB hNB hker =
+      let hBN : B ᴴ *ₘ N ≡ lam • B ᴴ = sym (ap (λ X. B ᴴ *ₘ X) hN) ∙ sym (Matrix.conj_transpose-mul N B) ∙ ap (λ X. X ᴴ) hNB ∙ Matrix.conj_transpose-smul lam B ∙ ap (λ c. c • B ᴴ) hlam in
+      let hBCN : B *ₘ (C *ₘ N) ≡ N = Matrix.ext (λ i j. ap (λ f. f i) (hker (λ k. ⇓ N k j) (fun_ext (λ i'. ap (λ M. ⇓ M i' j) hNN)))) in
+      sym (Matrix.mul_assoc (B ᴴ *ₘ B) (C *ₘ N) (C ᴴ))
+      ∙ ap (λ X. X *ₘ C ᴴ) (Matrix.mul_assoc (B ᴴ) B (C *ₘ N))
+      ∙ ap (λ X. (B ᴴ *ₘ X) *ₘ C ᴴ) hBCN
+      ∙ ap (λ X. X *ₘ C ᴴ) hBN
+      ∙ Matrix.smul-mul lam (B ᴴ) (C ᴴ)
+      ∙ ap (λ X. ◌•◌ ⦃i = Matrix.smul⦄ lam X) (sym (Matrix.conj_transpose-mul C B))
+      ∙ ap (λ X. ◌•◌ ⦃i = Matrix.smul⦄ lam (X ᴴ)) hCB
+      ∙ ap (λ X. ◌•◌ ⦃i = Matrix.smul⦄ lam X) Matrix.conj_transpose-one
+
+mod _ (n r : ℕ) where
+  pub gram_identity_int : (N : Matrix (Fin n) (Fin n) ℤ) (B : Matrix (Fin n) (Fin r) ℤ)
+      (C : Matrix (Fin r) (Fin n) ℤ) (lam : ℤ)
+      → N ᵀ ≡ N → N *ₘ N ≡ lam • N → C *ₘ B ≡ 𝟙 → N *ₘ B ≡ lam • B
+      → ((x : Fin n → ℤ) → N *ᵥ x ≡ lam • x → B *ᵥ (C *ᵥ x) ≡ x)
+      → (B ᵀ *ₘ B) *ₘ (C *ₘ N *ₘ C ᵀ) ≡ lam • 𝟙
+  gram_identity_int N B C lam hN hNN hCB hNB hker =
+      rw (← Matrix.conj_transpose-eq-transpose_of_trivial B, ← Matrix.conj_transpose-eq-transpose_of_trivial C)
+        (gram_identity n r N B C lam (Matrix.conj_transpose-eq-transpose_of_trivial N ∙ hN) hNN (star_trivial lam) hCB hNB hker)

@@ -1,0 +1,622 @@
+-- Eisenstein integers Z[w], w = exp(2 pi i / 3), as pairs a + b w.
+from mathlib.Algebra.Arithmetic.Int use ↑ℤ◌, ℤ↑
+from mathlib.Algebra.Notation.Defs use star
+from mathlib.Analysis.SpecialFunctions.Trigonometric.Basic use π
+from mathlib.Basic.Complex.Basic use ↑ℂ◌
+from mathlib.Algebra.Star.Basic use conj as cconj
+from mathlib.Core.Prelude use （◌，◌）
+from mathlib.Prelude.Basic use Injective
+from mathlib.Algebra.Arithmetic.NatCast use #⟨◌⟩
+from mathlib.Algebra.Group.Defs use sub_self
+from mathlib.Algebra.Group.Hom.Defs use map-mul, map-one, map-sub
+from mathlib.Algebra.GroupWithZero.Defs use zero-mul
+from mathlib.Algebra.Group.Monoid use add-zero, one-mul, zero-add
+from mathlib.Algebra.Ring.Hom.Defs use ◌→+*◌
+from mathlib.SolverAdapter.Steps.Builders use built, new_ring_hom
+from mathlib.SolverAdapter.Calls use in_ring, ring_using
+from mathlib.Data.ZMod.Defs use ZMod
+from mathlib.Algebra.Ring.Defs use IsDomain
+from mathlib.Core.Prelude use infer_instance
+from mathlib.RingTheory.Ideal.Span use IsPrincipalIdealRing
+from mathlib.Algebra.Arithmetic.NatCast use #◌
+from mathlib.Algebra.Group.Defs use AddCommGroup
+from mathlib.Algebra.Group.DivInvMonoid use zsmul_rec
+from mathlib.Algebra.Ring.Defs use CommRing
+from mathlib.Core.Data.Zero use nsmul_rec
+from mathlib.Data.Int.Cast.Defs use AddGroupWithOne
+from mathlib.Instances.Ring use all_rings
+from mathlib.Prelude.Base use ◌^ₙ◌, ⟦◌⟧, ∃, Int-nat_abs, ap, refl, sym, -◌, Add, Coded, Mul, Neg, One, Zero, by_fields, in_eq, in_refl, law, ℤ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌, ◌≐◌, ◌≡◌, 𝟘, 𝟙
+from mathlib.Core.Data.Int.DivMod.Bootstrap.Int use emod_nonneg, emod-lt_of_pos
+from mathlib.Base.Int.Laws.Int use ediv-zero, mul-ediv-add-emod
+from mathlib.Prelude.Basic use ne_of_gt
+from mathlib.SolverAdapter.Calls use ◌✕◌, by_default, by_field, linarith, by_ring, found, nlinarith, over_ring, square, terms, ◌⨾◌
+from mathlib.Algebra.Arithmetic.IntOrder use nat_abs-lt-nat_abs_of_nonneg_of_lt
+from mathlib.Algebra.EuclideanDomain.Defs use EuclideanDomain
+from mathlib.Core.Wf use measure
+use mathlib.Core.Wf.WellFoundedRelation
+from mathlib.Algebra.GroupWithZero.Defs use mul_self_eq-zero
+from mathlib.Algebra.NeZero use zero-ne-one
+from mathlib.Algebra.Order.Ring.Unbundled.Basic use mul_self_nonneg
+from mathlib.Order.Defs.PartialOrder use le_antisymm, lt_of_le_of_ne
+from mathlib.SolverAdapter.Calls use int_arith, nat_arith
+from mathlib.Algebra.Notation.Defs use Star
+from mathlib.Algebra.Star.Basic use StarRing
+from mathlib.Basic.Nontrivial.Defs use Nontrivial
+from mathlib.Logic.Function.Basic use Involutiveᵖ
+from std.Logic use ◌≢◌
+from mathlib.Analysis.Real.Sqrt use √◌
+from mathlib.Basic.Complex.Basic use ℂ
+from mathlib.Basic.Real.Basic use ℝ
+from mathlib.SolverAdapter.ByReal.Call use by_real
+from mathlib.SolverAdapter.ByReal.Natively use natively
+from mathlib.SolverAdapter.ByReal.Syntax use reals
+mod Complex where
+  pub from mathlib.Analysis.Complex.Exponential.Complex use exp
+  pub from mathlib.Analysis.Complex.Trigonometric.Complex use exp-of_real-mul-I-im, exp-of_real-mul-I-re
+  pub from mathlib.Basic.Complex.Basic.Complex use I, of_real-div, of_real-mul, of_real-of_nat, conj-im, conj-re, int_cast-im, int_cast-re, add-im, add-re, ext, mul-im, mul-re, one-im, one-re, zero-im, zero-re
+mod Real where
+  pub from mathlib.Analysis.SpecialFunctions.Trigonometric.Basic.Real use cos-pi-div-three, cos-pi-sub, sin-pi-div-three, sin-pi-sub
+  pub from mathlib.Analysis.Real.Sqrt.Real use mul_self_sqrt, sqrt-pos
+mod ZMod where
+  pub from mathlib.Data.ZMod.Basic.ZMod use nat_cast_self
+mod Involutive where
+  pub from mathlib.Logic.Function.Basic.Involutive use fold
+mod Nontrivial where
+  pub from mathlib.Basic.Nontrivial.Defs.Nontrivial use intro
+mod AddCommGroup where
+  pub from mathlib.Algebra.Group.Defs.AddCommGroup use to_add_comm_monoid
+mod AddMonoid where
+  pub from mathlib.Algebra.Group.Monoid.AddMonoid use of_defaults
+mod Injective where
+  pub from mathlib.Algebra.Group.Hom.Basic.Injective use iff_map-eq-zero
+mod Int where
+  pub from mathlib.Data.Int.Cast.Basic.Int use cast-neg
+  pub from mathlib.Data.Int.Cast.Lemmas.Int use cast-eq-zero
+  pub from mathlib.Algebra.Ring.Int.Defs.Int use cast-mul
+  pub from mathlib.Data.Int.Cast.Basic.Int use cast-add, cast-one, cast-sub, cast-zero
+  pub from mathlib.Algebra.Arithmetic.Int use add-of_nat-of_nat
+  unfoldable pub from mathlib.Algebra.Arithmetic.Int use sub
+  unfoldable pub from mathlib.Base.Int.Int use computes
+mod Monoid where
+  pub from mathlib.Algebra.Group.Monoid.Monoid use of_defaults
+
+pub record E : Type 0 where
+  pub re : ℤ
+  pub im : ℤ
+
+pub mod E where
+  instance abbrev pub coded : Coded E
+  coded = by_fields (_ × _) (λ s. (s.re, s.im)) (λ t. record { re = t.0; im = t.1 }) λ _. Id.refl
+
+  abbrev pub mk : (re im : ℤ) → E
+  mk re im = record { re = re; im = im }
+
+  pub ext : {x y : E} (re : x.re ≡ y.re) (im : x.im ≡ y.im) → x ≡ y
+  ext re im i = record { re = re i; im = im i }
+
+  unfoldable pub of_int : ℤ → E
+  of_int n = record { re = n; im = # 0 }
+
+  instance abbrev pub has_zero : Zero E
+  has_zero = record { zero = of_int (# 0) }
+
+  instance abbrev pub has_one : One E
+  has_one = record { one = of_int (# 1) }
+
+  -- w
+  unfoldable pub w : E
+  w = record { re = # 0; im = # 1 }
+
+  unfoldable pub add : E → E → E
+  add z v = record { re = z.re + v.re; im = z.im + v.im }
+
+  instance abbrev pub has_add : Add E
+  has_add = record { add = add }
+
+  unfoldable pub neg : E → E
+  neg z = record { re = - z.re; im = - z.im }
+
+  instance abbrev pub has_neg : Neg E
+  has_neg = record { neg = neg }
+
+  -- (a + b w)(c + d w) = (ac - bd) + (ad + bc - bd) w
+  unfoldable pub mul : E → E → E
+  mul z v = record { re = z.re * v.re - z.im * v.im; im = z.re * v.im + z.im * v.re - z.im * v.im }
+
+  instance abbrev pub has_mul : Mul E
+  has_mul = record { mul = mul }
+
+  unfoldable pub computes : Unit {0}
+  unfolding add neg mul
+  computes = tt
+
+  pub add_assoc' : (a b c : E) → a + b + c ≐ a + (b + c)
+  unfolding computes
+  add_assoc' _ _ _ = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub zero_add' : (a : E) → 𝟘 + a ≐ a
+  unfolding computes of_int
+  zero_add' a = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub add_zero' : (a : E) → a + 𝟘 ≐ a
+  unfolding computes of_int
+  add_zero' a = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub neg_add_cancel' : (a : E) → - a + a ≐ 𝟘
+  unfolding computes of_int
+  neg_add_cancel' a = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub add_comm' : (a b : E) → a + b ≐ b + a
+  unfolding computes
+  add_comm' a b = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  instance abbrev pub add_comm_group : AddCommGroup E
+  add_comm_group = record {
+    to_add_group = record {
+      to_sub_neg_monoid = record {
+        to_add_monoid = AddMonoid.of_defaults add_assoc' zero_add' add_zero';
+        to_neg = has_neg;
+        to_sub = record { sub = λ a b. a + - b };
+        to_zsmul = record { zsmul = zsmul_rec nsmul_rec };
+        sub_eq_add_neg' = unfold law in λ _ _. in_refl;
+        zsmul_zero'' = unfold Int.computes nsmul_rec zsmul_rec in λ _. in_refl;
+        zsmul_succ'' = unfold Int.computes nsmul_rec zsmul_rec in λ _ _. in_refl;
+        zsmul_neg'' = unfold Int.computes zsmul_rec in λ _ _. in_refl;
+      };
+      neg_add_cancel' = neg_add_cancel';
+    };
+    add_comm' = add_comm';
+  }
+
+  instance abbrev pub add_group_with_one : AddGroupWithOne E
+  add_group_with_one = record {
+    to_int_cast = record { int_cast = of_int };
+    to_add_monoid_with_one = record {
+      to_nat_cast = record { nat_cast = λ n. of_int (↑ℤ n) };
+      to_add_monoid = add_comm_group.to_add_monoid;
+      to_one = has_one;
+      nat_cast_zero' = unfold law in in_refl;
+      nat_cast_succ' =
+          unfold Int.computes of_int computes in λ n. in_eq (simp (Int.add-of_nat-of_nat n 1));
+    };
+    to_neg = add_comm_group.to_neg;
+    to_sub = add_comm_group.to_sub;
+    to_zsmul = add_comm_group.to_zsmul;
+    sub_eq_add_neg' = add_comm_group.sub_eq_add_neg';
+    zsmul_zero'' = add_comm_group.zsmul_zero'';
+    zsmul_succ'' = add_comm_group.zsmul_succ'';
+    zsmul_neg'' = add_comm_group.zsmul_neg'';
+    neg_add_cancel' = add_comm_group.neg_add_cancel';
+    int_cast_of_nat' = unfold law in λ _. in_refl;
+    int_cast_neg_succ' = unfold Int.computes of_int computes in λ _. in_refl;
+  }
+
+  pub mul_assoc' : (a b c : E) → a * b * c ≐ a * (b * c)
+  unfolding computes
+  mul_assoc' a b c = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub one_mul' : (a : E) → 𝟙 * a ≐ a
+  unfolding computes of_int
+  one_mul' a = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub mul_one' : (a : E) → a * 𝟙 ≐ a
+  unfolding computes of_int
+  mul_one' a = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub zero_mul' : (a : E) → 𝟘 * a ≐ 𝟘
+  unfolding computes of_int
+  zero_mul' a = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub mul_zero' : (a : E) → a * 𝟘 ≐ 𝟘
+  unfolding computes of_int
+  mul_zero' a = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub left_distrib' : (a b c : E) → a * (b + c) ≐ a * b + a * c
+  unfolding computes
+  left_distrib' a b c = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub right_distrib' : (a b c : E) → (a + b) * c ≐ a * c + b * c
+  unfolding computes
+  right_distrib' a b c = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  pub mul_comm' : (a b : E) → a * b ≐ b * a
+  unfolding computes
+  mul_comm' a b = in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+  instance abbrev pub comm_ring : CommRing E
+  comm_ring = record {
+    to_ring = record {
+      to_semiring = record {
+        to_add_comm_monoid = AddCommGroup.to_add_comm_monoid;
+        to_monoid = Monoid.of_defaults mul_assoc' one_mul' mul_one';
+        zero_mul' = zero_mul';
+        mul_zero' = mul_zero';
+        left_distrib' = left_distrib';
+        right_distrib' = right_distrib';
+        to_nat_cast = add_group_with_one.to_nat_cast;
+        nat_cast_zero' = add_group_with_one.nat_cast_zero';
+        nat_cast_succ' = add_group_with_one.nat_cast_succ';
+      };
+      to_neg = add_group_with_one.to_neg;
+      to_sub = add_group_with_one.to_sub;
+      to_zsmul = add_group_with_one.to_zsmul;
+      sub_eq_add_neg' = add_group_with_one.sub_eq_add_neg';
+      zsmul_zero'' = add_group_with_one.zsmul_zero'';
+      zsmul_succ'' = add_group_with_one.zsmul_succ'';
+      zsmul_neg'' = add_group_with_one.zsmul_neg'';
+      neg_add_cancel' = add_group_with_one.neg_add_cancel';
+      to_int_cast = add_group_with_one.to_int_cast;
+      int_cast_of_nat' = add_group_with_one.int_cast_of_nat';
+      int_cast_neg_succ' = add_group_with_one.int_cast_neg_succ';
+    };
+    mul_comm' = mul_comm';
+  }
+
+  -- complex conjugation: a + b w  ↦  (a - b) - b w
+  unfoldable pub conj : E → E
+  conj z = record { re = z.re - z.im; im = - z.im }
+
+  instance abbrev pub has_star : Star E
+  has_star = record { star = conj }
+
+  unfoldable pub norm : E → ℤ
+  norm z = z.re * z.re - z.re * z.im + z.im * z.im
+
+  pub norm-nonneg : (z : E) → # 0 ≤ norm z
+  unfolding norm
+  norm-nonneg z = nlinarith (over_ring ℤ ⨾ square (# 2 * z.re - z.im) ⨾ square z.im) (reify terms) found tt
+
+  pub norm-mul : (x y : E) → norm (x * y) ≡ norm x * norm y
+  unfolding norm computes
+  norm-mul x y = by_ring (reify terms) tt
+
+  pub mul-conj : (x : E) → x * conj x ≡ of_int (norm x)
+  unfolding norm computes conj of_int
+  mul-conj x = ext (by_ring (reify terms) tt) (by_ring (reify terms) tt)
+
+  pub sq0 : (a b : ℤ) → a * a - a * b + b * b ≡ # 0 → (a ≡ # 0) × (b ≡ # 0)
+  sq0 a b e =
+    let hb : b * b ≡ # 0 =
+      le_antisymm (nlinarith (over_ring ℤ ⨾ square (# 2 * a - b) ⨾ e) (reify terms) found tt)
+        (mul_self_nonneg b) in
+    let b0 : b ≡ # 0 = (mul_self_eq-zero {M₀ = ℤ}).0 hb in
+    let ha : (# 2 * a - b) * (# 2 * a - b) ≡ # 0 =
+      le_antisymm (nlinarith (over_ring ℤ ⨾ e ⨾ hb) (reify terms) found tt) (mul_self_nonneg _) in
+    let a0 : # 2 * a - b ≡ # 0 = (mul_self_eq-zero {M₀ = ℤ}).0 ha in
+    (omega (nat_arith, int_arith), b0)
+
+  pub eq-zero-of-norm : (z : E) → norm z ≡ # 0 → z ≡ 𝟘
+  unfolding norm of_int
+  eq-zero-of-norm z e = let h = sq0 z.re z.im e in ext h.0 h.1
+
+  pub norm-pos : (z : E) → z ≢ 𝟘 → # 0 < norm z
+  norm-pos z hz = lt_of_le_of_ne (norm-nonneg z) (λ e. hz (eq-zero-of-norm z (sym e)))
+
+  instance abbrev pub star_ring : StarRing E
+  star_ring = record {
+    to_star_mul = record {
+      to_involutive_star = record {
+        to_star = has_star;
+        star_involutive' = unfold law conj in Involutive.fold λ x. ext (by_ring (reify terms) tt) (by_ring (reify terms) tt);
+      };
+      star_mul' =
+          unfold Involutiveᵖ computes conj in
+          λ _ _. in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt));
+    };
+    star_add' = unfold Involutiveᵖ computes conj in λ x x'. in_eq (ext (by_ring (reify terms) tt) (by_ring (reify terms) tt));
+  }
+
+  instance pub nontrivial : Nontrivial E
+  unfolding of_int
+  nontrivial = Nontrivial.intro (∣ (𝟘, ∣ (𝟙, λ e. zero-ne-one (ap (λ z. z.re) e)) ∣₁) ∣₁)
+
+  pub ineq : (A B m : ℤ) → - m ≤ A → A ≤ m → - m ≤ B → B ≤ m → A * A - A * B + B * B ≤ # 3 * (m * m)
+  ineq A B m h1 h2 h3 h4 = nlinarith (over_ring ℤ ⨾ h1 ⨾ h2 ⨾ h3 ⨾ h4) (reify terms) found tt
+
+  pub qd : ℤ → ℤ → ℤ
+  qd n m = (# 2 * n + m) / (# 2 * m)
+
+  pub qd-bounds : (n m : ℤ) → # 0 < m → (- m ≤ # 2 * (n - m * qd n m)) × (# 2 * (n - m * qd n m) < m)
+  unfolding qd
+  qd-bounds n m hm =
+    let pos : # 0 < # 2 * m = linarith (over_ring ℤ ⨾ hm) (reify terms) found tt in
+    let h0 : # 2 * m ≢ # 0 = ne_of_gt pos in
+    let e = mul-ediv-add-emod (# 2 * n + m) (# 2 * m) in
+    let l1 = emod_nonneg (# 2 * n + m) h0 in
+    let l2 = emod-lt_of_pos (# 2 * n + m) {b = # 2 * m} pos in
+    (linarith (over_ring ℤ ⨾ e ⨾ l1 ⨾ l2) (reify terms) found tt,
+     linarith (over_ring ℤ ⨾ e ⨾ l1 ⨾ l2) (reify terms) found tt)
+
+  unfoldable pub quo : E → E → E
+  quo x y = record { re = qd (x * conj y).re (norm y); im = qd (x * conj y).im (norm y) }
+
+  unfoldable pub rem : E → E → E
+  rem x y = x + - (y * quo x y)
+
+  pub key : (x y q : E) →
+      # 4 * (norm (x + - (y * q)) * norm y)
+      ≡ (# 2 * ((x * conj y).re - norm y * q.re)) * (# 2 * ((x * conj y).re - norm y * q.re))
+        - (# 2 * ((x * conj y).re - norm y * q.re)) * (# 2 * ((x * conj y).im - norm y * q.im))
+        + (# 2 * ((x * conj y).im - norm y * q.im)) * (# 2 * ((x * conj y).im - norm y * q.im))
+  unfolding norm computes conj
+  key x y q = by_ring (reify terms) tt
+
+  pub norm-rem-lt : (x y : E) → y ≢ 𝟘 → norm (rem x y) < norm y
+  unfolding rem quo
+  norm-rem-lt x y hy =
+    let hm = norm-pos y hy in
+    let b1 = qd-bounds (x * conj y).re (norm y) hm in
+    let b2 = qd-bounds (x * conj y).im (norm y) hm in
+    let k = key x y (quo x y) in
+    let i = ineq (# 2 * ((x * conj y).re - norm y * qd (x * conj y).re (norm y)))
+                 (# 2 * ((x * conj y).im - norm y * qd (x * conj y).im (norm y))) (norm y)
+                 b1.0 (linarith (over_ring ℤ ⨾ b1.1 ⨾ hm) (reify terms) found tt)
+                 b2.0 (linarith (over_ring ℤ ⨾ b2.1 ⨾ hm) (reify terms) found tt) in
+    nlinarith (over_ring ℤ ⨾ k ⨾ i ⨾ hm) (reify terms) found tt
+
+  pub qd-zero : (n : ℤ) → qd n (# 0) ≡ # 0
+  unfolding qd Int.computes
+  qd-zero n =
+    let e0 : ◌≡◌ {A = ℤ} (# 2 * # 0) (# 0) = refl in
+    rw e0 (ediv-zero (# 2 * n + # 0))
+
+  pub mul_left_not_lt : (a b : E) → b ≢ 𝟘 → ¬ (Int-nat_abs (norm (a * b)) < Int-nat_abs (norm a))
+  mul_left_not_lt a b hb =
+    let h1 : # 1 ≤ norm b = (let t = norm-pos b hb in omega (nat_arith, int_arith)) in
+    let h2 = norm-nonneg a in
+    let h3 : norm a ≤ norm (a * b) =
+      rw (norm-mul a b) (nlinarith (over_ring ℤ ⨾ h1 ✕ h2 ⨾ h2) (reify terms) found tt) in
+    let h4 : # 0 ≤ norm (a * b) = rw (norm-mul a b) (nlinarith (over_ring ℤ ⨾ h1 ✕ h2 ⨾ h2) (reify terms) found tt) in
+    omega (nat_arith, int_arith)
+
+  pub norm-zero : norm 𝟘 ≡ # 0
+  unfolding norm of_int Int.computes Int.sub
+  norm-zero = refl
+
+  pub quo-zero : (a : E) → quo a 𝟘 ≡ 𝟘
+  unfolding quo of_int
+  quo-zero a = ext (rw norm-zero (qd-zero _)) (rw norm-zero (qd-zero _))
+
+  pub remainder_lt : (a b : E) → b ≢ 𝟘 → Int-nat_abs (norm (rem a b)) < Int-nat_abs (norm b)
+  remainder_lt a b hb = nat_abs-lt-nat_abs_of_nonneg_of_lt (norm-nonneg _) (norm-rem-lt a b hb)
+
+  instance abbrev pub euclidean_domain : EuclideanDomain E
+  euclidean_domain = record {
+    to_comm_ring = comm_ring;
+    to_nontrivial = nontrivial;
+    quotient = quo;
+    quotient_zero' = unfold law in λ a. in_eq (quo-zero a);
+    remainder = rem;
+    quotient_mul_add_remainder_eq' = unfold law rem in λ a b. in_eq (by_ring (reify terms) tt);
+    r = (measure (λ z. Int-nat_abs (norm z))).rel;
+    r_well_founded' = unfold law in WellFoundedRelation.wf ⦃i = measure (λ z. Int-nat_abs (norm z))⦄;
+    remainder_lt' = unfold law in λ a b hb. remainder_lt a b hb;
+    mul_left_not_lt' = unfold law in λ a b hb. mul_left_not_lt a b hb;
+  }
+
+  -- ── deliverable 1: structure
+  pub is_pid : IsPrincipalIdealRing E
+  is_pid = infer_instance
+
+  pub is_domain : IsDomain E
+  is_domain = infer_instance
+
+  -- ── deliverable 2
+  pub w-sq : w * w + w + 𝟙 ≡ 𝟘
+  unfolding w computes of_int
+  w-sq = ext (by_ring (reify terms) tt) (by_ring (reify terms) tt)
+
+  -- pi = 1 - w
+  unfoldable pub pi : E
+  pi = 𝟙 - w
+
+  pub pi-eq : pi ≡ 𝟙 - w
+  unfolding pi
+  pi-eq = refl
+
+  pub decomp : (z : E) → z ≡ ℤ↑ z.re + ℤ↑ z.im * w
+  unfolding w computes of_int
+  decomp z = ext (by_ring (reify terms) tt) (by_ring (reify terms) tt)
+
+  pub int_cast-val : (n : ℤ) → ℤ↑ {R = E} n ≡ mk n (# 0)
+  unfolding of_int
+  int_cast-val n = refl
+
+  -- ── deliverable 3
+  pub star-eq : (z : E) → star z ≡ conj z
+  star-eq z = refl
+
+  pub conj-w : conj w ≡ w * w
+  unfolding conj w computes
+  conj-w = ext (by_ring (reify terms) tt) (by_ring (reify terms) tt)
+
+  pub conj-conj : (z : E) → conj (conj z) ≡ z
+  unfolding conj
+  conj-conj z = ext (by_ring (reify terms) tt) (by_ring (reify terms) tt)
+
+  pub conj-fixed : (z : E) → conj z ≡ z → ∃ λ (n : ℤ). z ≡ ℤ↑ n
+  unfolding conj of_int
+  conj-fixed z h =
+    let e : - z.im ≡ z.im = ap (λ t. t.im) h in
+    ∣ (z.re, ext refl (omega (nat_arith, int_arith))) ∣₁
+
+  -- ── deliverable 4: rho (a + b w ↦ a + b mod 3)
+  pub rho_fun : E → ZMod 3
+  rho_fun z = ℤ↑ z.re + ℤ↑ z.im
+
+  pub rho_fun-zero : rho_fun 𝟘 ≡ 𝟘
+  unfolding rho_fun of_int
+  rho_fun-zero = simp (Int.cast-zero {R = ZMod 3}, add-zero {M = ZMod 3} _)
+
+  pub rho_fun-one : rho_fun 𝟙 ≡ 𝟙
+  unfolding rho_fun of_int
+  rho_fun-one = simp (Int.cast-zero {R = ZMod 3}, Int.cast-one {R = ZMod 3}, add-zero {M = ZMod 3} _)
+
+  pub rho_fun-add : (x y : E) → rho_fun (x + y) ≡ rho_fun x + rho_fun y
+  unfolding rho_fun computes
+  rho_fun-add x y = simp (Int.cast-add {R = ZMod 3}) (by_ring (reify terms) tt)
+
+  pub cast_mul_gen : {R : Type 0} ⦃cR : Coded R⦄ ⦃rR : CommRing R⦄ → #⟨ R ⟩ 3 ≡ 𝟘 → (a b c d : ℤ)
+      → ℤ↑ {R = R} (a * c - b * d) + ℤ↑ (a * d + b * c - b * d) ≡ (ℤ↑ a + ℤ↑ b) * (ℤ↑ c + ℤ↑ d)
+  cast_mul_gen {R} h a b c d =
+    simp (Int.cast-add {R = R}, Int.cast-sub {R = R}, Int.cast-mul {α = R})
+      (ring_using (in_ring R ⨾ h) (reify terms) found tt)
+
+  pub rho_fun-mul : (x y : E) → rho_fun (x * y) ≡ rho_fun x * rho_fun y
+  unfolding rho_fun computes
+  rho_fun-mul x y = cast_mul_gen {R = ZMod 3} (ZMod.nat_cast_self 3) x.re x.im y.re y.im
+
+  pub rho : E →+* ZMod 3
+  rho = new_ring_hom rho_fun rho_fun-zero rho_fun-one rho_fun-add rho_fun-mul
+
+  pub rho_apply : (z : E) → ⟦ rho ⟧ z ≡ ℤ↑ z.re + ℤ↑ z.im
+  unfolding rho rho_fun
+  rho_apply z = simp built
+
+  pub rho-w : ⟦ rho ⟧ w ≡ 𝟙
+  unfolding w
+  rho-w = rw rho_apply (simp (Int.cast-zero {R = ZMod 3}, Int.cast-one {R = ZMod 3}, zero-add {M = ZMod 3} _) refl)
+
+  pub rho-pi : ⟦ rho ⟧ pi ≡ 𝟘
+  unfolding pi
+  rho-pi = rw (map-sub {F = E →+* ZMod 3} rho, map-one {F = E →+* ZMod 3} rho, rho-w) (sub_self 𝟙)
+
+  pub cast_conj_gen : {R : Type 0} ⦃cR : Coded R⦄ ⦃rR : CommRing R⦄ → #⟨ R ⟩ 3 ≡ 𝟘 → (a b : ℤ)
+      → ℤ↑ {R = R} (a - b) + ℤ↑ (- b) ≡ ℤ↑ a + ℤ↑ b
+  cast_conj_gen {R} h a b =
+    simp (Int.cast-add {R = R}, Int.cast-sub {R = R}, Int.cast-neg {R = R})
+      (ring_using (in_ring R ⨾ h) (reify terms) found tt)
+
+  pub rho-conj : (z : E) → ⟦ rho ⟧ (conj z) ≡ ⟦ rho ⟧ z
+  unfolding conj
+  rho-conj z = rw (rho_apply (conj z), rho_apply z) (cast_conj_gen {R = ZMod 3} (ZMod.nat_cast_self 3) z.re z.im)
+
+  pub rho-mul_pi : (c : E) → ⟦ rho ⟧ (pi * c) ≡ 𝟘
+  rho-mul_pi c = rw (map-mul {F = E →+* ZMod 3} rho, rho-pi, zero-mul {M₀ = ZMod 3} _) refl
+
+  -- ── deliverable 5: iota : E →+* ℂ, w ↦ -1/2 + (√3/2) i
+  unfoldable pub zeta : ℂ
+  zeta = record { re = - (𝟙 / # 2); im = √ (# 3) / # 2 }
+
+  pub sqrt3-sq : √ (# 3) * √ (# 3) ≡ # 3
+  sqrt3-sq = Real.mul_self_sqrt (by_real tt (simp natively (reify reals)) tt)
+
+  pub zeta-sq : zeta * zeta + zeta + 𝟙 ≡ 𝟘
+  unfolding zeta
+  zeta-sq =
+    Complex.ext
+      (rw (Complex.add-re, Complex.add-re, Complex.mul-re, Complex.one-re, Complex.zero-re)
+        (by_real sqrt3-sq (simp natively (reify reals)) tt))
+      (rw (Complex.add-im, Complex.add-im, Complex.mul-im, Complex.one-im, Complex.zero-im)
+        (by_real sqrt3-sq (simp natively (reify reals)) tt))
+
+  pub iota_fun : E → ℂ
+  iota_fun z = ℤ↑ z.re + ℤ↑ z.im * zeta
+
+  pub iota_fun-zero : iota_fun 𝟘 ≡ 𝟘
+  unfolding iota_fun of_int
+  iota_fun-zero = simp (Int.cast-zero {R = ℂ}, zero-mul {M₀ = ℂ} _, add-zero {M = ℂ} _)
+
+  pub iota_fun-one : iota_fun 𝟙 ≡ 𝟙
+  unfolding iota_fun of_int
+  iota_fun-one = simp (Int.cast-zero {R = ℂ}, Int.cast-one {R = ℂ}, zero-mul {M₀ = ℂ} _, add-zero {M = ℂ} _)
+
+  pub iota_fun-add : (x y : E) → iota_fun (x + y) ≡ iota_fun x + iota_fun y
+  unfolding iota_fun computes
+  iota_fun-add x y = simp (Int.cast-add {R = ℂ}) (by_ring (reify terms) tt)
+
+  pub iota_fun-mul : (x y : E) → iota_fun (x * y) ≡ iota_fun x * iota_fun y
+  unfolding iota_fun computes
+  iota_fun-mul x y =
+    simp (Int.cast-add {R = ℂ}, Int.cast-sub {R = ℂ}, Int.cast-mul {α = ℂ})
+      (ring_using (in_ring ℂ ⨾ zeta-sq) (reify terms) found tt)
+
+  pub iota : E →+* ℂ
+  iota = new_ring_hom iota_fun iota_fun-zero iota_fun-one iota_fun-add iota_fun-mul
+
+  pub iota_apply : (z : E) → ⟦ iota ⟧ z ≡ ℤ↑ z.re + ℤ↑ z.im * zeta
+  unfolding iota iota_fun
+  iota_apply z = simp built
+
+  pub iota-w : ⟦ iota ⟧ w ≡ zeta
+  unfolding w
+  iota-w = rw iota_apply (simp (Int.cast-zero {R = ℂ}, Int.cast-one {R = ℂ}, zero-add {M = ℂ} _, one-mul {M = ℂ} _) refl)
+
+  pub sqrt3-pos : 𝟘 < √ (# 3)
+  sqrt3-pos = Real.sqrt-pos.1 (by_real tt (simp natively (reify reals)) tt)
+
+  pub iota-re : (a b : ℤ) → (ℤ↑ {R = ℂ} a + ℤ↑ b * zeta).re ≡ ℤ↑ {R = ℝ} a - ℤ↑ b * (𝟙 / # 2)
+  unfolding zeta
+  iota-re a b =
+    simp (Complex.add-re, Complex.mul-re, Complex.int_cast-re, Complex.int_cast-im)
+      (by_real tt (simp natively (reify reals)) tt)
+
+  pub iota-im : (a b : ℤ) → (ℤ↑ {R = ℂ} a + ℤ↑ b * zeta).im ≡ ℤ↑ {R = ℝ} b * (√ (# 3) / # 2)
+  unfolding zeta
+  iota-im a b =
+    simp (Complex.add-im, Complex.mul-im, Complex.int_cast-re, Complex.int_cast-im)
+      (by_real tt (simp natively (reify reals)) tt)
+
+  pub iota-eq-zero : (z : E) → ⟦ iota ⟧ z ≡ 𝟘 → z ≡ 𝟘
+  unfolding of_int
+  iota-eq-zero z h =
+    let h' : ℤ↑ {R = ℂ} z.re + ℤ↑ z.im * zeta ≡ 𝟘 = rw (← iota_apply z) h in
+    let him : ℤ↑ {R = ℝ} z.im * (√ (# 3) / # 2) ≡ 𝟘 =
+      rw (← iota-im z.re z.im) (rw (← Complex.zero-im) (ap (λ t. t.im) h')) in
+    let b0r : ℤ↑ {R = ℝ} z.im ≡ 𝟘 =
+      by_real （ him ， sqrt3-pos ） (simp natively (reify reals)) tt in
+    let b0 : z.im ≡ # 0 = (Int.cast-eq-zero {α = ℝ}).0 b0r in
+    let hre : ℤ↑ {R = ℝ} z.re - ℤ↑ z.im * (𝟙 / # 2) ≡ 𝟘 =
+      rw (← iota-re z.re z.im) (rw (← Complex.zero-re) (ap (λ t. t.re) h')) in
+    let a0r : ℤ↑ {R = ℝ} z.re ≡ 𝟘 =
+      by_real （ hre ， b0r ） (simp natively (reify reals)) tt in
+    let a0 : z.re ≡ # 0 = (Int.cast-eq-zero {α = ℝ}).0 a0r in
+    ext a0 b0
+
+  pub iota_injective : Injective ⟦ iota ⟧
+  iota_injective = (Injective.iff_map-eq-zero iota).1 iota-eq-zero
+
+  pub iota-conj : (z : E) → ⟦ iota ⟧ (conj z) ≡ ⟦ cconj ℂ ⟧ (⟦ iota ⟧ z)
+  unfolding conj
+  iota-conj z =
+    Complex.ext
+      (rw (iota_apply (conj z), Complex.conj-re, iota_apply z, iota-re z.re z.im)
+        (simp (Int.cast-sub {R = ℝ}, Int.cast-neg {R = ℝ}, iota-re (z.re - z.im) (- z.im))
+          (by_real tt (simp natively (reify reals)) tt)))
+      (rw (iota_apply (conj z), Complex.conj-im, iota_apply z, iota-im z.re z.im)
+        (simp (Int.cast-neg {R = ℝ}, iota-im (z.re - z.im) (- z.im))
+          (by_real tt (simp natively (reify reals)) tt)))
+
+  pub zeta-cube : zeta ^ₙ 3 ≡ 𝟙
+  zeta-cube = ring_using (in_ring ℂ ⨾ zeta-sq) (reify terms) found tt
+
+  pub zeta-ne-one : zeta ≢ 𝟙
+  unfolding zeta
+  zeta-ne-one h =
+    let e = rw Complex.one-re at (ap (λ t. t.re) h) in
+    by_real e (simp natively (reify reals)) tt
+
+  pub two_pi_third : # 2 * π / # 3 ≡ π - π / # 3
+  two_pi_third = by_real tt (simp natively (reify reals)) tt
+
+  pub zeta-exp : zeta ≡ Complex.exp (↑ℂ (# 2 * π / # 3) * Complex.I)
+  unfolding zeta
+  zeta-exp =
+    Complex.ext
+      (rw (Complex.exp-of_real-mul-I-re, two_pi_third, Real.cos-pi-sub, Real.cos-pi-div-three)
+        (by_real tt (simp natively (reify reals)) tt))
+      (rw (Complex.exp-of_real-mul-I-im, two_pi_third, Real.sin-pi-sub, Real.sin-pi-div-three) refl)
+
+  pub exp-arg : ↑ℂ (# 2 * π / # 3) * Complex.I ≡ # 2 * ↑ℂ π * Complex.I / # 3
+  exp-arg =
+    simp (Complex.of_real-div, Complex.of_real-mul, Complex.of_real-of_nat 2, Complex.of_real-of_nat 3)
+      (by_field (reify terms) tt)
+
+  pub iota-w-exp : ⟦ iota ⟧ w ≡ Complex.exp (# 2 * ↑ℂ π * Complex.I / # 3)
+  iota-w-exp = rw (iota-w, zeta-exp, exp-arg) refl
+
+  pub iota-w-cube : ⟦ iota ⟧ w ^ₙ 3 ≡ 𝟙
+  iota-w-cube = rw iota-w zeta-cube
+
+  pub iota-w-ne-one : ⟦ iota ⟧ w ≢ 𝟙
+  iota-w-ne-one = rw iota-w zeta-ne-one

@@ -1,0 +1,155 @@
+from mathlib.Data.ZMod.Defs use ZMod
+from mathlib.Instances.Ring use all_rings
+from mathlib.Prelude.Base use Fin, ∃, ◌+◌, ◌≡◌, ⟦◌⟧, ℕ, refl, Subtype, ◌≤◌, ◌<◌
+from mathlib.SolverAdapter.Steps.Omega use all_arith
+from mathlib.Prelude.Base use ◌∨₁◌
+from std.Equiv use ◌≃◌
+from Prim.Native.Nat use suc, zero
+from mathlib.Prelude.Base use 𝟙, Ω, ◌≤ᵖ◌, El, out_and, ◌⊎◌, inl, inr, ap, sym, ◌∙◌, ◌∧ᵖ◌, ◌<◌, ◌%◌
+from mathlib.Logic.Function.Defs use Bijective
+from mathlib.Algebra.Group.Monoid use pow-three
+from mathlib.Algebra.Group.End.Equiv.Perm use mul_apply as perm_mul_apply, one_apply as perm_one_apply
+from mathlib.Prelude.Base use ◌*◌, ◌^ₙ◌, obtain, ◌*◌, in_and, subst
+from mathlib.SolverAdapter.Calls use as_premises
+from mathlib.Algebra.Arithmetic.NatCast use ℕ↑
+from mathlib.Data.ZMod.Basic.ZMod use val as zval, val-lt as zval-lt, val-add as zval-add, val-one as zval-one, val-Injective as zval-Injective, val-nat_cast as zval-nat_cast
+mod Equiv where
+  pub from mathlib.Logic.Equiv.Defs.Equiv use Perm, trans, trans_apply, of_bijective, of_bijective_apply, symm, refl, refl_apply
+  pub from mathlib.Logic.Equiv.Prod.Equiv use prod_congr, prod_congr_apply
+mod Nat where
+  pub from mathlib.SetTheory.Cardinal.Finite.Nat use card, card-prod, card_congr, card-ZMod, card-Fin
+mod Finite where
+  pub from mathlib.SetTheory.Cardinal.NatCard.Finite use equiv_fin
+  pub from mathlib.Data.Fintype.EquivFin.Finite use of_Injective
+mod Subtype where
+  pub from mathlib.Core.Core.Subtype use ext
+  pub from mathlib.Data.Subtype.Subtype use val-Injective
+mod Or where
+  pub from mathlib.Core.Prelude.Or use «elim»
+mod Exists where
+  pub from mathlib.Base.Primitives.Exists use intro
+mod Bijective where
+  pub from mathlib.Logic.Function.Defs.Bijective use fold
+mod Injective where
+  pub from mathlib.Core.Data.Function.Injective use fold, «unfold»
+mod Surjective where
+  pub from mathlib.Core.Data.Function.Surjective use fold
+
+-- k-fold iterate
+iter : (f : Fin 99 → Fin 99) → ℕ → Fin 99 → Fin 99
+iter f zero v = v
+iter f (suc n) v = f (iter f n v)
+
+-- representatives: the least element of its orbit
+isRep : (f : Fin 99 → Fin 99) → Fin 99 → Ω
+isRep f v = v ≤ᵖ f v ∧ᵖ v ≤ᵖ f (f v)
+
+mod3 : (n : ℕ) → n < 3 → n % 3 ≡ n
+mod3 n h = omega (all_arith, h)
+
+mod _ (f : Fin 99 → Fin 99) (h3 : (v : Fin 99) → f (f (f v)) ≡ v)
+    (hfree : (v : Fin 99) → f v ≡ v → ⊥) where
+  step : (n : ℕ) (v : Fin 99) → n < 3 → f (iter f n v) ≡ iter f ((n + 1) % 3) v
+  unfolding iter
+  step zero v _ = refl
+  step (suc zero) v _ = refl
+  step (suc (suc zero)) v _ = h3 v
+  step (suc (suc (suc n))) v h = absurd (omega (all_arith, h))
+
+  -- two representatives of one orbit coincide
+  A : (s t : Fin 99) → El (isRep f s) → El (isRep f t) → (s ≡ f t) ⊎ (s ≡ f (f t)) → ⊥
+  unfolding ◌∧ᵖ◌ isRep
+  A s t hs ht (inl H) = hfree t (omega (all_arith, out_and hs, out_and ht, H, ap f H, ap f (ap f H), h3 t))
+  A s t hs ht (inr H) =
+      let e : f (f t) ≡ t = omega (all_arith, out_and hs, out_and ht, H, ap f H, ap f (ap f H), ap f (ap f (ap f H)), h3 t, ap f (h3 t)) in
+      hfree t (sym (ap f e) ∙ h3 t)
+
+  P1 : (s t : Fin 99) → f s ≡ f t → s ≡ t
+  P1 s t H = sym (h3 s) ∙ ap (λ x. f (f x)) H ∙ h3 t
+
+  inj_key : (s t : Fin 99) → El (isRep f s) → El (isRep f t) → (n m : ℕ) → n < 3 → m < 3
+      → iter f n s ≡ iter f m t → (s ≡ t) × (n ≡ m)
+  unfolding iter
+  inj_key s t hs ht zero zero _ _ H = (H, refl)
+  inj_key s t hs ht zero (suc zero) _ _ H = absurd (A s t hs ht (inl H))
+  inj_key s t hs ht zero (suc (suc zero)) _ _ H = absurd (A s t hs ht (inr H))
+  inj_key s t hs ht (suc zero) zero _ _ H = absurd (A s t hs ht (inr (sym (h3 s) ∙ ap (λ x. f (f x)) H)))
+  inj_key s t hs ht (suc zero) (suc zero) _ _ H = (P1 s t H, refl)
+  inj_key s t hs ht (suc zero) (suc (suc zero)) _ _ H = absurd (A s t hs ht (inl (P1 s (f t) H)))
+  inj_key s t hs ht (suc (suc zero)) zero _ _ H = absurd (A s t hs ht (inl (sym (h3 s) ∙ ap f H)))
+  inj_key s t hs ht (suc (suc zero)) (suc zero) _ _ H = absurd (A s t hs ht (inr (sym (h3 s) ∙ ap f H)))
+  inj_key s t hs ht (suc (suc zero)) (suc (suc zero)) _ _ H = (sym (h3 s) ∙ ap f H ∙ h3 t, refl)
+  inj_key s t hs ht (suc (suc (suc n))) m h _ H = absurd (omega (all_arith, h))
+  inj_key s t hs ht n (suc (suc (suc m))) _ h H = absurd (omega (all_arith, h))
+
+  cases : (v : Fin 99) → (v ≤ f v × v ≤ f (f v)) ∨₁ (f v ≤ f (f v) × f v ≤ v) ∨₁ (f (f v) ≤ v × f (f v) ≤ f v)
+  cases v = simp as_premises (omega all_arith)
+
+  surj_aux : (v : Fin 99) → ∃ λ (s : Fin 99). El (isRep f s) × ∃ λ (n : ℕ). n < 3 × iter f n s ≡ v
+  unfolding iter ◌∧ᵖ◌ isRep
+  surj_aux v =
+      Or.elim (cases v)
+        (λ c. ∣ (v, (in_and c.0 c.1, ∣ (0, (omega all_arith, refl)) ∣₁)) ∣₁)
+        (λ d. Or.elim d
+          (λ c. ∣ (f v, (in_and c.0 (omega (all_arith, c.1, h3 v)), ∣ (2, (omega all_arith, h3 v)) ∣₁)) ∣₁)
+          (λ c. ∣ (f (f v), (in_and (omega (all_arith, h3 v)) (omega (all_arith, h3 v, ap f (h3 v), c.1)), ∣ (1, (omega all_arith, h3 v)) ∣₁)) ∣₁))
+
+  g : Subtype (isRep f) × ZMod 3 → Fin 99
+  g p = iter f (zval p.1) p.0.0
+
+  g_inj : (a b : Subtype (isRep f) × ZMod 3) → g a ≡ g b → a ≡ b
+  unfolding g
+  g_inj (sp, k) (tp, l) H =
+      let r = inj_key sp.0 tp.0 sp.1 tp.1 (zval k) (zval l) (zval-lt k) (zval-lt l) H in
+      rw (Subtype.ext {a1 = sp} {a2 = tp} r.0, Injective.unfold (zval-Injective 3) _ _ r.1) refl
+
+  g_surj : (v : Fin 99) → ∃ λ (a : Subtype (isRep f) × ZMod 3). g a ≡ v
+  unfolding g isRep
+  g_surj v =
+      obtain (surj_aux v) λ s hs.
+      obtain hs.1 λ n hn.
+      let nm : n % 3 ≡ n = mod3 n hn.0 in
+      ∣ (((s, hs.0), ℕ↑ {R = ZMod 3} n), rw (zval-nat_cast 3 n, nm) hn.1) ∣₁
+
+  g_bij : Bijective g
+  g_bij = Bijective.fold (Injective.fold g_inj, Surjective.fold g_surj)
+
+  g_step : (p : Subtype (isRep f) × ZMod 3) → f (g p) ≡ g (p.0, p.1 + 𝟙)
+  unfolding g
+  g_step (sp, k) =
+      step (zval k) sp.0 (zval-lt k) ∙ ap (λ m. iter f m sp.0) (sym (zval-add k 𝟙 ∙ ap (λ x. (zval k + x) % 3) (zval-one 3)))
+
+  card_S : Nat.card (Subtype (isRep f)) ≡ 33
+  card_S =
+      let c1 : Nat.card (Subtype (isRep f) × ZMod 3) ≡ Nat.card (Subtype (isRep f)) * 3 =
+          Nat.card-prod (Subtype (isRep f)) (ZMod 3) ∙ ap (λ x. Nat.card (Subtype (isRep f)) * x) (Nat.card-ZMod 3) in
+      let c2 : Nat.card (Subtype (isRep f) × ZMod 3) ≡ 99 =
+          Nat.card_congr (Equiv.of_bijective g g_bij) ∙ Nat.card-Fin 99 in
+      omega (all_arith, c1, c2)
+
+  labelling_core : ∃ λ (e : (Fin 33 × ZMod 3) ≃ Fin 99). ((i : Fin 33) (k : ZMod 3) → f (⟦ e ⟧ (i, k)) ≡ ⟦ e ⟧ (i, k + 𝟙))
+  labelling_core =
+      let S = Subtype (isRep f) in
+      let eS : Fin 33 ≃ S = subst (λ n. Fin n ≃ S) card_S (Equiv.symm (Finite.equiv_fin S ⦃finα = Finite.of_Injective (λ (a : S). a.0) Subtype.val-Injective⦄)) in
+      let e : (Fin 33 × ZMod 3) ≃ Fin 99 = Equiv.trans (Equiv.prod_congr eS (Equiv.refl (ZMod 3))) (Equiv.of_bijective g g_bij) in
+      let e_apply : (i : Fin 33) (k : ZMod 3) → ⟦ e ⟧ (i, k) ≡ g (⟦ eS ⟧ i, k) =
+          λ i k. Equiv.trans_apply (Equiv.prod_congr eS (Equiv.refl (ZMod 3))) (Equiv.of_bijective g g_bij) (i, k)
+            ∙ Equiv.of_bijective_apply g g_bij _
+            ∙ ap g (ap (λ h. h (i, k)) (Equiv.prod_congr_apply eS (Equiv.refl (ZMod 3))) ∙ ap (λ x. (⟦ eS ⟧ i, x)) (Equiv.refl_apply k)) in
+      ∣ (e, λ i k. ap f (e_apply i k) ∙ g_step (⟦ eS ⟧ i, k) ∙ sym (e_apply i (k + 𝟙))) ∣₁
+
+pub orbit_labelling : (σ : Equiv.Perm (Fin 99)) → ((v : Fin 99) → ⟦ σ ⟧ (⟦ σ ⟧ (⟦ σ ⟧ v)) ≡ v)
+    → ((v : Fin 99) → ⟦ σ ⟧ v ≡ v → ⊥)
+    → ∃ λ (e : (Fin 33 × ZMod 3) ≃ Fin 99). ((i : Fin 33) (k : ZMod 3) → ⟦ σ ⟧ (⟦ e ⟧ (i, k)) ≡ ⟦ e ⟧ (i, k + 𝟙))
+orbit_labelling σ h3 hfree = labelling_core ⟦ σ ⟧ h3 hfree
+
+-- the same with the hypothesis in the form σ ^ 3 = 1 (as it comes from the group)
+pub orbit_labelling_pow : (σ : Equiv.Perm (Fin 99)) → σ ^ₙ 3 ≡ 𝟙 → ((v : Fin 99) → ⟦ σ ⟧ v ≡ v → ⊥)
+    → ∃ λ (e : (Fin 33 × ZMod 3) ≃ Fin 99). ((i : Fin 33) (k : ZMod 3) → ⟦ σ ⟧ (⟦ e ⟧ (i, k)) ≡ ⟦ e ⟧ (i, k + 𝟙))
+orbit_labelling_pow σ h hfree =
+    orbit_labelling σ (λ v. sym (ap (λ τ. ⟦ τ ⟧ v) (pow-three σ) ∙ perm_mul_apply σ (σ * σ) v ∙ ap (λ x. ⟦ σ ⟧ x) (perm_mul_apply σ σ v)) ∙ ap (λ τ. ⟦ τ ⟧ v) h ∙ perm_one_apply v) hfree
+
+pub orbit_labelling_fun : (f : Fin 99 → Fin 99) → ((v : Fin 99) → f (f (f v)) ≡ v)
+    → ((v : Fin 99) → f v ≡ v → ⊥)
+    → ∃ λ (e : (Fin 33 × ZMod 3) ≃ Fin 99). ((i : Fin 33) (k : ZMod 3) → f (⟦ e ⟧ (i, k)) ≡ ⟦ e ⟧ (i, k + 𝟙))
+orbit_labelling_fun f h3 hfree = labelling_core f h3 hfree

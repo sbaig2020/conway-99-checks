@@ -1,0 +1,419 @@
+from mathlib.Algebra.Arithmetic.NatCast use #◌, #⟨◌⟩, ℕ↑
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌, ◌*ᵥ◌, ◌ᵥ*◌, ◌⬝ᵥ◌, one-dot_product-one
+from mathlib.Data.Matrix.Mul use dot_product
+from mathlib.Data.Fintype.Card.Fintype use card-Fin
+from mathlib.Algebra.BigOperators.Group.Finset.Defs use ∑◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.SolverAdapter.Steps.Omega use all_arith
+from mathlib.SolverAdapter.Calls use by_default, by_module, vectors, terms, words, by_ring, by_noncomm_ring, by_algebra, as_written
+from mathlib.SolverAdapter.Combinations use by_combination, ◌*ᵉ◌, ◌+ᵉ◌, ◌ᵉ*◌, ◌•ᵉ◌, ◌-ᵉ◌
+from mathlib.Algebra.GroupWithZero.Defs use mul_left_cancel₀
+from mathlib.Algebra.Group.Action.Defs use smul-eq-mul
+from mathlib.Algebra.Group.Monoid use mul-one as int-mul-one
+from mathlib.Basic.Logic.Basic use eq-or-ne
+from mathlib.Algebra.Group.Basic use sub-zero
+from mathlib.Algebra.Group.Monoid use add-zero as int-add-zero
+from std.Logic use ◌≢◌
+from mathlib.Algebra.Arithmetic.Fin use succ
+from mathlib.Prelude.Base use #', ℤ, Fin, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌^◌, ◌•◌, ◌≡◌, 𝟙, 𝟘, ⇓, ap, fun_ext, sym, ap₂, ◌∙◌, refl, or_elim, subst, ◌^ₙ◌
+from mathlib.Rules.MatrixEntries use matrix_entries
+from mathlib.Rules.VectorEntries use vector_entries
+mod Finset where
+  pub from mathlib.Algebra.BigOperators.Group.Finset.Defs.Finset use sum-const-zero
+mod Fin where
+  pub from mathlib.Core.Prelude.Fin use mk
+  pub from mathlib.Data.Fin.Tuple.Basic.Fin use cons, cons-zero, cons-succ
+  pub from mathlib.Algebra.Arithmetic.FinLemmas use cases, succ-ne-zero, succ_inj
+  pub from mathlib.Algebra.BigOperators.Fin.Fin use sum-univ-succ
+  pub from mathlib.Data.Fin.SuccPred.Fin use succ_above-zero
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.Determinant.Basic.Matrix use det, det-succ-row-zero, det-mul, det-smul, det-transpose, det-one
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use submatrix, submatrix_apply
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use zero_apply, add_apply, sub_apply, of·, ext, unwrap, wrap, smul, of_apply, transpose_apply, transpose-smul, smul_apply
+  unfoldable pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use of
+  pub from mathlib.Data.Matrix.Diagonal.Matrix use one_apply_eq, one_apply_ne
+  pub from mathlib.LinearAlgebra.Matrix.Trace.Matrix use trace, trace-mul_comm, trace-smul, trace-one
+  pub from mathlib.Data.Matrix.Mul.Matrix use mul_vec-zero, mul_vec-mul_vec, mul-one, mul_apply, add-mul_vec, sub-mul_vec, smul-mul_vec, one-mul_vec, vec_mul_vec, vec_mul_vec_apply, smul-mul, mul-smul, add-mul, mul-add, sub-mul, mul-sub, one-mul, mul-one, mul_assoc, transpose-mul, zero-mul, mul-zero
+  unfoldable pub from mathlib.Data.Matrix.Mul.Matrix use mul_vec, vec_mul
+
+abbrev pub onev : (n : ℕ) → Fin n → ℤ
+onev n = λ (_ : Fin n). #⟨ ℤ ⟩ 1
+
+abbrev pub onem : (m : ℕ) → Matrix (Fin m) (Fin m) ℤ
+onem m = 𝟙
+
+abbrev pub Jm : (n : ℕ) → Matrix (Fin n) (Fin n) ℤ
+Jm n = Matrix.of· (λ (_ _ : Fin n). #⟨ ℤ ⟩ 1)
+
+pub hQJ : (n : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → Q *ₘ Jm n ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 14) (Jm n)
+unfolding Matrix.mul_vec Matrix.unwrap Matrix.wrap Matrix.of mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.Logic.Equiv.Defs.Equiv.refl
+hQJ n Q h = Matrix.ext (λ i j.
+    let e : Matrix.unwrap (Q *ₘ Jm n) i j ≡ Matrix.unwrap (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 14) (Jm n)) i j = ap (λ f. f i) h in e)
+
+pub hJJ : (n : ℕ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Jm n *ₘ Jm n ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) (Jm n)
+unfolding Matrix.mul_vec Matrix.unwrap Matrix.wrap Matrix.of mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.Logic.Equiv.Defs.Equiv.refl
+hJJ n hn = Matrix.ext (λ i j.
+    let e : Matrix.unwrap (Jm n *ₘ Jm n) i j ≡ Matrix.unwrap (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) (Jm n)) i j = let a : onev n ⬝ᵥ onev n ≡ ℕ↑ {R = ℤ} n = one-dot_product-one ∙ ap (ℕ↑ {R = ℤ}) (card-Fin n) in omega (all_arith, a, hn) in e)
+
+pub Jt : (n : ℕ) → (Jm n) ᵀ ≡ Jm n
+Jt n = Matrix.ext (λ i j.
+    let e : Matrix.unwrap ((Jm n) ᵀ) i j ≡ Matrix.unwrap (Jm n) i j =
+        Matrix.transpose_apply (Jm n) i j ∙ Matrix.of_apply (λ (_ _ : Fin n). #⟨ ℤ ⟩ 1) j i ∙ sym (Matrix.of_apply (λ (_ _ : Fin n). #⟨ ℤ ⟩ 1) i j) in e)
+
+pub hJQ : (n : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) → Q ᵀ ≡ Q → Q *ₘ Jm n ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 14) (Jm n)
+    → Jm n *ₘ Q ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 14) (Jm n)
+hJQ n Q hs h =
+    let a : (Q *ₘ Jm n) ᵀ ≡ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 14) (Jm n)) ᵀ = ap (λ X. X ᵀ) h in
+    rw (Matrix.transpose-mul, Matrix.transpose-smul, Jt n, hs) at a
+
+abbrev pub Nm : (n : ℕ) → Matrix (Fin n) (Fin n) ℤ → Matrix (Fin n) (Fin n) ℤ
+Nm n Q = ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 11) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) - ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 6) (Jm n)
+
+abbrev pub NWm : (n : ℕ) → Matrix (Fin n) (Fin n) ℤ → Matrix (Fin n) (Fin n) ℤ
+NWm n Q = ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 3) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) - Jm n
+
+pub NJ : (n : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → Nm n Q *ₘ Jm n ≡ 𝟘
+NJ n Q hn hQ1 =
+    by_combination ((#⟨ ℤ ⟩ 11) •ᵉ hQJ n Q hQ1 -ᵉ (#⟨ ℤ ⟩ 6) •ᵉ hJJ n hn) (by_algebra ℤ (reify words) tt)
+
+pub cancelM : (m p : ℕ) (c : ℤ) → ◌≢◌ {A = ℤ} c 𝟘 → (Y Z : Matrix (Fin m) (Fin p) ℤ)
+    → ◌•◌ ⦃i = Matrix.smul⦄ c Y ≡ ◌•◌ ⦃i = Matrix.smul⦄ c Z → Y ≡ Z
+cancelM m p c hc Y Z h = Matrix.ext (λ i j.
+    let e : c • Matrix.unwrap Y i j ≡ c • Matrix.unwrap Z i j =
+        sym (Matrix.smul_apply c Y i j) ∙ ap (λ M. Matrix.unwrap M i j) h ∙ Matrix.smul_apply c Z i j in
+    mul_left_cancel₀ hc (rw smul-eq-mul at e))
+
+pub exN : (n p : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (X : Matrix (Fin n) (Fin p) ℤ)
+    → Nm n Q *ₘ X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 11) (Q *ₘ X + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) X) - ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 6) (Jm n *ₘ X)
+exN n p Q X =
+    rw (Matrix.sub-mul (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 11) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙)) (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 6) (Jm n)) X, Matrix.smul-mul (#⟨ ℤ ⟩ 11) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) X,
+        Matrix.smul-mul (#⟨ ℤ ⟩ 6) (Jm n) X, Matrix.add-mul Q (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) X, Matrix.smul-mul (#⟨ ℤ ⟩ 4) 𝟙 X, Matrix.one-mul X) refl
+
+pub exNW : (n p : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (X : Matrix (Fin n) (Fin p) ℤ)
+    → NWm n Q *ₘ X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 3) (Q *ₘ X + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) X) - Jm n *ₘ X
+exNW n p Q X =
+    rw (Matrix.sub-mul (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 3) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙)) (Jm n) X, Matrix.smul-mul (#⟨ ℤ ⟩ 3) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) X,
+        Matrix.add-mul Q (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) X, Matrix.smul-mul (#⟨ ℤ ⟩ 4) 𝟙 X, Matrix.one-mul X) refl
+
+pub JN0 : (n : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Q ᵀ ≡ Q → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → Jm n *ₘ Nm n Q ≡ 𝟘
+JN0 n Q hn hs hQ1 =
+    by_combination ((#⟨ ℤ ⟩ 11) •ᵉ hJQ n Q hs (hQJ n Q hQ1) -ᵉ (#⟨ ℤ ⟩ 6) •ᵉ hJJ n hn) (by_algebra ℤ (reify words) tt)
+
+pub ne77 : ◌≢◌ {A = ℤ} (#⟨ ℤ ⟩ 77) 𝟘
+ne77 = λ h. absurd (omega (all_arith, h))
+
+pub ne11 : ◌≢◌ {A = ℤ} (#⟨ ℤ ⟩ 11) 𝟘
+ne11 = λ h. absurd (omega (all_arith, h))
+
+pub JX0 : (n p : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (X : Matrix (Fin n) (Fin p) ℤ)
+    → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Q ᵀ ≡ Q → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → Nm n Q *ₘ X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) X → Jm n *ₘ X ≡ 𝟘
+JX0 n p Q X hn hs hQ1 hN =
+    let a1 : Jm n *ₘ (Nm n Q *ₘ X) ≡ Jm n *ₘ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) X = ap (λ Y. Jm n *ₘ Y) hN in
+    let c1 : Jm n *ₘ (Nm n Q *ₘ X) ≡ 𝟘 =
+        sym (Matrix.mul_assoc (Jm n) (Nm n Q) X) ∙ ap (λ Y. Y *ₘ X) (JN0 n Q hn hs hQ1) ∙ Matrix.zero-mul X in
+    let c2 : Jm n *ₘ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) (Jm n *ₘ X) = Matrix.mul-smul (Jm n) (#⟨ ℤ ⟩ 77) X in
+    let d : ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) (Jm n *ₘ X) ≡ 𝟘 = sym c2 ∙ sym a1 ∙ c1 in
+    cancelM n p (#⟨ ℤ ⟩ 77) ne77 (Jm n *ₘ X) 𝟘 (by_combination d (by_module ℤ (reify vectors) tt))
+
+pub NWX : (n p : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (X : Matrix (Fin n) (Fin p) ℤ)
+    → Nm n Q *ₘ X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) X → Jm n *ₘ X ≡ 𝟘 → NWm n Q *ₘ X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 21) X
+NWX n p Q X hN hJ =
+    let h1 : ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 11) (Q *ₘ X + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) X) - ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 6) (Jm n *ₘ X) ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) X = sym (exN n p Q X) ∙ hN in
+    let d : ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 11) (Q *ₘ X + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) X) ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 11) (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 7) X) =
+        by_combination (h1 +ᵉ (#⟨ ℤ ⟩ 6) •ᵉ hJ) (by_module ℤ (reify vectors) tt) in
+    let e : Q *ₘ X + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 7) X = cancelM n p (#⟨ ℤ ⟩ 11) ne11 _ _ d in
+    exNW n p Q X ∙ by_combination ((#⟨ ℤ ⟩ 3) •ᵉ e -ᵉ hJ) (by_module ℤ (reify vectors) tt)
+
+pub ex363 : (n p : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (X : Matrix (Fin n) (Fin p) ℤ)
+    → (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 363) Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 1452) 𝟙 - ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 198) (Jm n)) *ₘ X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 363) (Q *ₘ X) + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 1452) X - ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 198) (Jm n *ₘ X)
+ex363 n p Q X =
+    rw (Matrix.sub-mul (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 363) Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 1452) 𝟙) (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 198) (Jm n)) X, Matrix.add-mul (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 363) Q) (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 1452) 𝟙) X,
+        Matrix.smul-mul (#⟨ ℤ ⟩ 363) Q X, Matrix.smul-mul (#⟨ ℤ ⟩ 1452) 𝟙 X, Matrix.smul-mul (#⟨ ℤ ⟩ 198) (Jm n) X, Matrix.one-mul X) refl
+
+pub exY : (n p : ℕ) (X : Matrix (Fin n) (Fin p) ℤ)
+    → (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) *ₘ X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) X - Jm n *ₘ X
+exY n p X =
+    rw (Matrix.sub-mul (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙) (Jm n) X, Matrix.smul-mul (#⟨ ℤ ⟩ 33) 𝟙 X, Matrix.one-mul X) refl
+
+pub YN : (n p : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (X : Matrix (Fin n) (Fin p) ℤ)
+    → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → NWm n Q *ₘ X ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 21) X
+    → Nm n Q *ₘ ((◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) *ₘ X) ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) ((◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) *ₘ X)
+YN n p Q X hn hQ1 hNW =
+    let T1 : Nm n Q *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 363) Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 1452) 𝟙 - ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 198) (Jm n) =
+        by_combination ((#⟨ ℤ ⟩ 6) •ᵉ hJJ n hn -ᵉ (#⟨ ℤ ⟩ 11) •ᵉ hQJ n Q hQ1) (by_algebra ℤ (reify words) tt) in
+    let e3 : ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 3) (Q *ₘ X) ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 9) X + Jm n *ₘ X =
+        by_combination (sym (exNW n p Q X) ∙ hNW) (by_module ℤ (reify vectors) tt) in
+    let m : ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 363) (Q *ₘ X) + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 1452) X - ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 198) (Jm n *ₘ X) ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) X - Jm n *ₘ X) =
+        by_combination ((#⟨ ℤ ⟩ 121) •ᵉ e3) (by_module ℤ (reify vectors) tt) in
+    sym (Matrix.mul_assoc (Nm n Q) (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) X) ∙ ap (λ Y. Y *ₘ X) T1 ∙ ex363 n p Q X ∙ m
+      ∙ ap (λ Y. ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) Y) (sym (exY n p X))
+
+pub ker_cols : (n p s : ℕ) (M : Matrix (Fin n) (Fin n) ℤ) (c : ℤ) (X : Matrix (Fin n) (Fin p) ℤ)
+    (BW : Matrix (Fin n) (Fin s) ℤ) (CW : Matrix (Fin s) (Fin n) ℤ)
+    → M *ₘ X ≡ ◌•◌ ⦃i = Matrix.smul⦄ c X
+    → ((x : Fin n → ℤ) → M *ᵥ x ≡ ◌•◌ {M = ℤ} c x → BW *ᵥ (CW *ᵥ x) ≡ x)
+    → BW *ₘ (CW *ₘ X) ≡ X
+unfolding Matrix.mul_vec Matrix.unwrap Matrix.wrap
+ker_cols n p s M c X BW CW hX hker =
+    Matrix.ext (λ i j. ap (λ f. f i) (hker (λ k. ⇓ X k j) (fun_ext (λ i'. ap (λ M'. ⇓ M' i' j) hX))))
+
+abbrev pub consc : (n r : ℕ) → (Fin n → ℤ) → Matrix (Fin n) (Fin r) ℤ → Matrix (Fin n) (Fin (r + 1)) ℤ
+consc n r v B = Matrix.of· (λ (i : Fin n) (j : Fin (r + 1)). Fin.cons {α = λ _. ℤ} (v i) (λ (k : Fin r). ⇓ B i k) j)
+
+pub consc0 : (n r : ℕ) (v : Fin n → ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (i : Fin n)
+    → Matrix.unwrap (consc n r v B) i (#' 0) ≡ v i
+consc0 n r v B i = Matrix.of_apply _ i _ ∙ Fin.cons-zero {α = λ _. ℤ} _ _
+
+pub conscS : (n r : ℕ) (v : Fin n → ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (i : Fin n) (k : Fin r)
+    → Matrix.unwrap (consc n r v B) i (succ k) ≡ ⇓ B i k
+conscS n r v B i k = Matrix.of_apply _ i _ ∙ Fin.cons-succ {α = λ _. ℤ} _ _ k
+
+pub splitj : {r : ℕ} (P : Fin (r + 1) → Type 0) → P (#' 0) → ((k : Fin r) → P (succ k)) → (j : Fin (r + 1)) → P j
+splitj {r} P a b j = Fin.cases {motive = P} a b j
+
+pub mulc : (m n r : ℕ) (X : Matrix (Fin m) (Fin n) ℤ) (v : Fin n → ℤ) (B : Matrix (Fin n) (Fin r) ℤ)
+    → X *ₘ consc n r v B ≡ consc m r (X *ᵥ v) (X *ₘ B)
+unfolding Matrix.mul_vec dot_product
+mulc m n r X v B = Matrix.ext (λ a j.
+    splitj (λ j'. Matrix.unwrap (X *ₘ consc n r v B) a j' ≡ Matrix.unwrap (consc m r (X *ᵥ v) (X *ₘ B)) a j')
+      (ap (λ w. (λ j'. ⇓ X a j') ⬝ᵥ w) (fun_ext (λ i. consc0 n r v B i)) ∙ sym (consc0 m r (X *ᵥ v) (X *ₘ B) a))
+      (λ k. ap (λ w. (λ j'. ⇓ X a j') ⬝ᵥ w) (fun_ext (λ i. conscS n r v B i k)) ∙ sym (Matrix.mul_apply {M = X} {N = B} {i = a} {k = k}) ∙ sym (conscS m r (X *ᵥ v) (X *ₘ B) a k)) j)
+
+pub consc_smul : (n r : ℕ) (c : ℤ) (v : Fin n → ℤ) (B : Matrix (Fin n) (Fin r) ℤ)
+    → ◌•◌ ⦃i = Matrix.smul⦄ c (consc n r v B) ≡ consc n r (◌•◌ {M = ℤ} c v) (◌•◌ ⦃i = Matrix.smul⦄ c B)
+consc_smul n r c v B = Matrix.ext (λ i j.
+    splitj (λ j'. Matrix.unwrap (◌•◌ ⦃i = Matrix.smul⦄ c (consc n r v B)) i j' ≡ Matrix.unwrap (consc n r (◌•◌ {M = ℤ} c v) (◌•◌ ⦃i = Matrix.smul⦄ c B)) i j')
+      (Matrix.smul_apply c (consc n r v B) i (#' 0) ∙ ap (λ y. c • y) (consc0 n r v B i) ∙ sym (consc0 n r (◌•◌ {M = ℤ} c v) (◌•◌ ⦃i = Matrix.smul⦄ c B) i))
+      (λ k. Matrix.smul_apply c (consc n r v B) i (succ k) ∙ ap (λ y. c • y) (conscS n r v B i k)
+            ∙ sym (conscS n r (◌•◌ {M = ℤ} c v) (◌•◌ ⦃i = Matrix.smul⦄ c B) i k ∙ Matrix.smul_apply c B i k)) j)
+
+pub onedot : (n : ℕ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → onev n ⬝ᵥ onev n ≡ #⟨ ℤ ⟩ 33
+onedot n hn =
+    let a : onev n ⬝ᵥ onev n ≡ ℕ↑ {R = ℤ} n = one-dot_product-one ∙ ap (ℕ↑ {R = ℤ}) (card-Fin n) in
+    omega (all_arith, a, hn)
+
+pub Jone : (n : ℕ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Jm n *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 33) (onev n)
+unfolding Matrix.mul_vec Matrix.unwrap Matrix.wrap Matrix.of mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.Logic.Equiv.Defs.Equiv.refl
+Jone n hn = fun_ext (λ i. omega (all_arith, onedot n hn))
+
+pub NWone : (n : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → NWm n Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 21) (onev n)
+NWone n Q hn hQ1 =
+    rw (Matrix.sub-mul_vec (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 3) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙)) (Jm n) (onev n), Matrix.smul-mul_vec (#⟨ ℤ ⟩ 3) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) (onev n),
+        Matrix.add-mul_vec Q (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) (onev n), Matrix.smul-mul_vec (#⟨ ℤ ⟩ 4) 𝟙 (onev n), Matrix.one-mul_vec (onev n), hQ1, Jone n hn)
+      (fun_ext (λ i. omega all_arith))
+
+pub NWB1 : (n r : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (B : Matrix (Fin n) (Fin r) ℤ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33)
+    → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n) → NWm n Q *ₘ B ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 21) B
+    → NWm n Q *ₘ consc n r (onev n) B ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 21) (consc n r (onev n) B)
+NWB1 n r Q B hn hQ1 hB =
+    mulc n n r (NWm n Q) (onev n) B ∙ ap₂ (consc n r) (NWone n Q hn hQ1) hB ∙ sym (consc_smul n r (#⟨ ℤ ⟩ 21) (onev n) B)
+
+abbrev pub consr : (n r : ℕ) → (Fin n → ℤ) → Matrix (Fin r) (Fin n) ℤ → Matrix (Fin (r + 1)) (Fin n) ℤ
+consr n r w R = Matrix.of· (λ (a : Fin (r + 1)) (i : Fin n). Fin.cons {α = λ _. ℤ} (w i) (λ (l : Fin r). ⇓ R l i) a)
+
+pub consr0 : (n r : ℕ) (w : Fin n → ℤ) (R : Matrix (Fin r) (Fin n) ℤ) (i : Fin n)
+    → Matrix.unwrap (consr n r w R) (#' 0) i ≡ w i
+consr0 n r w R i = Matrix.of_apply _ _ i ∙ Fin.cons-zero {α = λ _. ℤ} _ _
+
+pub consrS : (n r : ℕ) (w : Fin n → ℤ) (R : Matrix (Fin r) (Fin n) ℤ) (l : Fin r) (i : Fin n)
+    → Matrix.unwrap (consr n r w R) (succ l) i ≡ ⇓ R l i
+consrS n r w R l i = Matrix.of_apply _ _ i ∙ Fin.cons-succ {α = λ _. ℤ} _ _ l
+
+pub smulz1 : (c : ℤ) → c • #⟨ ℤ ⟩ 1 ≡ c
+smulz1 c = smul-eq-mul c (#⟨ ℤ ⟩ 1) ∙ int-mul-one c
+
+pub smulz0 : (c : ℤ) → c • #⟨ ℤ ⟩ 0 ≡ #⟨ ℤ ⟩ 0
+smulz0 c = smul-eq-mul c (#⟨ ℤ ⟩ 0) ∙ omega all_arith
+
+pub cone_eq : (m : ℕ) (c : ℤ) (i : Fin m) → Matrix.unwrap (◌•◌ ⦃i = Matrix.smul⦄ c 𝟙) i i ≡ c
+cone_eq m c i = Matrix.smul_apply c 𝟙 i i ∙ ap (λ y. c • y) (Matrix.one_apply_eq i) ∙ smulz1 c
+
+pub cone_ne : (m : ℕ) (c : ℤ) (i j : Fin m) → i ≢ j → Matrix.unwrap (◌•◌ ⦃i = Matrix.smul⦄ c 𝟙) i j ≡ #⟨ ℤ ⟩ 0
+cone_ne m c i j h = Matrix.smul_apply c 𝟙 i j ∙ ap (λ y. c • y) (Matrix.one_apply_ne h) ∙ smulz0 c
+
+pub oneSucc : (r : ℕ) (l k : Fin r)
+    → ⇓ (onem (r + 1)) (succ l) (succ k) ≡ ⇓ (𝟙 {α = Matrix (Fin r) (Fin r) ℤ}) l k
+oneSucc r l k = or_elim (eq-or-ne l k)
+    (λ h. subst (λ x. ⇓ (onem (r + 1)) (succ l) (succ x) ≡ ⇓ (𝟙 {α = Matrix (Fin r) (Fin r) ℤ}) l x) h
+        (Matrix.one_apply_eq (succ l) ∙ sym (Matrix.one_apply_eq l)))
+    (λ h. Matrix.one_apply_ne {i = succ l} {j = succ k} (λ e. h (Fin.succ_inj.0 e)) ∙ sym (Matrix.one_apply_ne h))
+
+pub blk : (n r : ℕ) (w v : Fin n → ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (R : Matrix (Fin r) (Fin n) ℤ) (c : ℤ)
+    → w ⬝ᵥ v ≡ c → ((k : Fin r) → (w ᵥ* B) k ≡ #⟨ ℤ ⟩ 0) → ((l : Fin r) → (R *ᵥ v) l ≡ #⟨ ℤ ⟩ 0)
+    → R *ₘ B ≡ ◌•◌ ⦃i = Matrix.smul⦄ c 𝟙
+    → consr n r w R *ₘ consc n r v B ≡ ◌•◌ ⦃i = Matrix.smul⦄ c 𝟙
+unfolding Matrix.mul_vec dot_product Matrix.vec_mul
+blk n r w v B R c h00 h01 h10 h11 = Matrix.ext (λ a b.
+    splitj (λ a'. (b' : Fin (r + 1)) → Matrix.unwrap (consr n r w R *ₘ consc n r v B) a' b' ≡ Matrix.unwrap (◌•◌ ⦃i = Matrix.smul⦄ c (onem (r + 1))) a' b')
+      (λ b'. splitj (λ b''. Matrix.unwrap (consr n r w R *ₘ consc n r v B) (#' 0) b'' ≡ Matrix.unwrap (◌•◌ ⦃i = Matrix.smul⦄ c (onem (r + 1))) (#' 0) b'')
+        (ap₂ ◌⬝ᵥ◌ (fun_ext (λ i. consr0 n r w R i)) (fun_ext (λ i. consc0 n r v B i)) ∙ h00 ∙ sym (cone_eq (r + 1) c (#' 0)))
+        (λ k. ap₂ ◌⬝ᵥ◌ (fun_ext (λ i. consr0 n r w R i)) (fun_ext (λ i. conscS n r v B i k)) ∙ h01 k
+                ∙ sym (cone_ne (r + 1) c (#' 0) (succ k) (λ e. Fin.succ-ne-zero k (sym e)))) b')
+      (λ l b'. splitj (λ b''. Matrix.unwrap (consr n r w R *ₘ consc n r v B) (succ l) b'' ≡ Matrix.unwrap (◌•◌ ⦃i = Matrix.smul⦄ c (onem (r + 1))) (succ l) b'')
+        (ap₂ ◌⬝ᵥ◌ (fun_ext (λ i. consrS n r w R l i)) (fun_ext (λ i. consc0 n r v B i)) ∙ h10 l
+                ∙ sym (cone_ne (r + 1) c (succ l) (#' 0) (Fin.succ-ne-zero l)))
+        (λ k. ap₂ ◌⬝ᵥ◌ (fun_ext (λ i. consrS n r w R l i)) (fun_ext (λ i. conscS n r v B i k))
+                ∙ sym (Matrix.mul_apply {M = R} {N = B} {i = l} {k = k}) ∙ ap (λ M'. Matrix.unwrap M' l k) h11
+                ∙ Matrix.smul_apply c (onem r) l k ∙ ap (λ y. c • y) (sym (oneSucc r l k))
+                ∙ sym (Matrix.smul_apply c (onem (r + 1)) (succ l) (succ k))) b')
+      a b)
+
+pub c4 : (n r : ℕ) (v w : Fin n → ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (R : Matrix (Fin r) (Fin n) ℤ)
+    → consc n r v B *ₘ consr n r w R ≡ Matrix.vec_mul_vec v w + B *ₘ R
+c4 n r v w B R = Matrix.ext (λ i j.
+    let e : Matrix.unwrap (consc n r v B *ₘ consr n r w R) i j ≡ Matrix.unwrap (Matrix.vec_mul_vec v w + B *ₘ R) i j =
+        Matrix.mul_apply {M = consc n r v B} {N = consr n r w R} {i = i} {k = j}
+        ∙ Fin.sum-univ-succ (λ a. ⇓ (consc n r v B) i a * ⇓ (consr n r w R) a j)
+        ∙ ap₂ ◌+◌ (ap₂ ◌*◌ (consc0 n r v B i) (consr0 n r w R j))
+            (ap (λ g. ∑ g) (fun_ext (λ k. ap₂ ◌*◌ (conscS n r v B i k) (consrS n r w R k j))))
+        ∙ sym (Matrix.add_apply (Matrix.vec_mul_vec v w) (B *ₘ R) i j ∙ ap₂ ◌+◌ (Matrix.vec_mul_vec_apply v w i j) (Matrix.mul_apply {M = B} {N = R} {i = i} {k = j})) in e)
+
+pub Jvv : (n : ℕ) → Matrix.vec_mul_vec (onev n) (onev n) ≡ Jm n
+Jvv n = Matrix.ext (λ i j.
+    let e : Matrix.unwrap (Matrix.vec_mul_vec (onev n) (onev n)) i j ≡ Matrix.unwrap (Jm n) i j =
+        Matrix.vec_mul_vec_apply (onev n) (onev n) i j ∙ int-mul-one (#⟨ ℤ ⟩ 1) ∙ sym (Matrix.of_apply (λ (_ _ : Fin n). #⟨ ℤ ⟩ 1) i j) in e)
+
+pub hvB : (n r : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (B : Matrix (Fin n) (Fin r) ℤ)
+    → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Q ᵀ ≡ Q → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → Nm n Q *ₘ B ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) B → (k : Fin r) → (onev n ᵥ* B) k ≡ #⟨ ℤ ⟩ 0
+unfolding Matrix.vec_mul dot_product Matrix.unwrap Matrix.wrap Matrix.of mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.Logic.Equiv.Defs.Equiv.refl
+hvB n r Q B hn hs hQ1 hN k =
+    ap (λ M. Matrix.unwrap M (Fin.mk 0 (omega (all_arith, hn))) k) (JX0 n r Q B hn hs hQ1 hN)
+
+pub YvecZero : (n : ℕ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) *ᵥ onev n ≡ 𝟘
+YvecZero n hn =
+    rw (Matrix.sub-mul_vec (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙) (Jm n) (onev n), Matrix.smul-mul_vec (#⟨ ℤ ⟩ 33) 𝟙 (onev n), Matrix.one-mul_vec (onev n), Jone n hn)
+      (fun_ext (λ i. omega all_arith))
+
+pub R10 : (n r : ℕ) (C : Matrix (Fin r) (Fin n) ℤ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33)
+    → (l : Fin r) → ((C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) *ᵥ onev n) l ≡ #⟨ ℤ ⟩ 0
+R10 n r C hn l =
+    ap (λ f. f l) (sym (Matrix.mul_vec-mul_vec (onev n) C (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) ∙ ap (λ x. C *ᵥ x) (YvecZero n hn) ∙ Matrix.mul_vec-zero C)
+
+pub R11 : (n r : ℕ) (B : Matrix (Fin n) (Fin r) ℤ) (C : Matrix (Fin r) (Fin n) ℤ)
+    → C *ₘ B ≡ 𝟙 → Jm n *ₘ B ≡ 𝟘
+    → (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) *ₘ B ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) (onem r)
+R11 n r B C hCB hJB =
+    Matrix.mul_assoc C (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) B ∙ ap (λ Y. C *ₘ Y) (exY n r B ∙ ap (λ Z. ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) B - Z) hJB ∙ sub-zero (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) B))
+    ∙ Matrix.mul-smul C (#⟨ ℤ ⟩ 33) B ∙ ap (λ Z. ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) Z) hCB
+
+pub S2B1 : (n r : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (C : Matrix (Fin r) (Fin n) ℤ)
+    → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Q ᵀ ≡ Q → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → C *ₘ B ≡ 𝟙 → Nm n Q *ₘ B ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) B
+    → consr n r (onev n) (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) *ₘ consc n r (onev n) B ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) (onem (r + 1))
+S2B1 n r Q B C hn hs hQ1 hCB hNB =
+    blk n r (onev n) (onev n) B (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) (#⟨ ℤ ⟩ 33) (onedot n hn) (hvB n r Q B hn hs hQ1 hNB)
+      (R10 n r C hn) (R11 n r B C hCB (JX0 n r Q B hn hs hQ1 hNB))
+
+pub F2 : (n r s : ℕ) (Q : Matrix (Fin n) (Fin n) ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (C : Matrix (Fin r) (Fin n) ℤ)
+    (BW : Matrix (Fin n) (Fin s) ℤ)
+    → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33) → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → NWm n Q *ₘ BW ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 21) BW
+    → ((x : Fin n → ℤ) → Nm n Q *ᵥ x ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 77) x → B *ᵥ (C *ᵥ x) ≡ x)
+    → (consc n r (onev n) B *ₘ consr n r (onev n) (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n))) *ₘ BW ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) BW
+F2 n r s Q B C BW hn hQ1 hNWBW hker =
+    let hY : B *ₘ (C *ₘ ((◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) *ₘ BW)) ≡ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) *ₘ BW =
+        ker_cols n s r (Nm n Q) (#⟨ ℤ ⟩ 77) ((◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) *ₘ BW) B C (YN n s Q BW hn hQ1 hNWBW) hker in
+    ap (λ X. X *ₘ BW) (c4 n r (onev n) (onev n) B (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) ∙ ap (λ X. X + B *ₘ (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n))) (Jvv n))
+    ∙ Matrix.add-mul (Jm n) (B *ₘ (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n))) BW
+    ∙ ap (λ X. Jm n *ₘ BW + X) (Matrix.mul_assoc B (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) BW
+        ∙ ap (λ X. B *ₘ X) (Matrix.mul_assoc C (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n) BW) ∙ hY ∙ exY n s BW)
+    ∙ by_module ℤ (reify vectors) tt
+
+pub gramdet : (n r : ℕ) (v : Fin n → ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (c : ℤ)
+    → v ⬝ᵥ v ≡ c → ((k : Fin r) → (v ᵥ* B) k ≡ #⟨ ℤ ⟩ 0)
+    → Matrix.det ((consc n r v B) ᵀ *ₘ consc n r v B) ≡ c * Matrix.det (B ᵀ *ₘ B)
+unfolding Matrix.vec_mul
+gramdet n r v B c h00 h0S =
+    let G : Matrix (Fin (r + 1)) (Fin (r + 1)) ℤ = (consc n r v B) ᵀ *ₘ consc n r v B in
+    let g00 : Matrix.unwrap G (#' 0) (#' 0) ≡ c =
+        ap₂ ◌⬝ᵥ◌ (fun_ext (λ i. Matrix.transpose_apply (consc n r v B) (#' 0) i ∙ consc0 n r v B i)) (fun_ext (λ i. consc0 n r v B i)) ∙ h00 in
+    let g0S : (k : Fin r) → Matrix.unwrap G (#' 0) (succ k) ≡ #⟨ ℤ ⟩ 0 = λ k.
+        ap₂ ◌⬝ᵥ◌ (fun_ext (λ i. Matrix.transpose_apply (consc n r v B) (#' 0) i ∙ consc0 n r v B i)) (fun_ext (λ i. conscS n r v B i k)) ∙ h0S k in
+    let gSS : (l k : Fin r) → Matrix.unwrap G (succ l) (succ k) ≡ Matrix.unwrap (B ᵀ *ₘ B) l k = λ l k.
+        ap₂ ◌⬝ᵥ◌ (fun_ext (λ i. Matrix.transpose_apply (consc n r v B) (succ l) i ∙ conscS n r v B i l ∙ sym (Matrix.transpose_apply B l i)))
+                  (fun_ext (λ i. conscS n r v B i k)) in
+    let sub : Matrix.submatrix G succ succ ≡ B ᵀ *ₘ B = Matrix.ext (λ l k. Matrix.submatrix_apply G succ succ l k ∙ gSS l k) in
+    Matrix.det-succ-row-zero G ∙ Fin.sum-univ-succ _ ∙ ap₂ ◌+◌
+        (ap₂ ◌*◌ (ap₂ ◌*◌ refl g00) (ap Matrix.det (ap (λ f. Matrix.submatrix G succ f) Fin.succ_above-zero ∙ sub)) ∙ by_ring (reify terms) tt)
+        (ap (λ g. ∑ g) (fun_ext (λ k. rw (g0S k) (by_ring (reify terms) tt))) ∙ Finset.sum-const-zero) ∙ int-add-zero _
+
+pub dims : (s m : ℕ) (T : Matrix (Fin s) (Fin m) ℤ) (K : Matrix (Fin m) (Fin s) ℤ)
+    → T *ₘ K ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) (onem s) → K *ₘ T ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) (onem m) → s ≡ m
+dims s m T K h1 h2 =
+    let a : Matrix.trace (T *ₘ K) ≡ Matrix.trace (K *ₘ T) = Matrix.trace-mul_comm T K in
+    let b : (#⟨ ℤ ⟩ 33) • ℕ↑ {R = ℤ} s ≡ (#⟨ ℤ ⟩ 33) • ℕ↑ {R = ℤ} m =
+        rw (h1, h2, Matrix.trace-smul, Matrix.trace-smul, Matrix.trace-one, Matrix.trace-one, card-Fin, card-Fin) at a in
+    omega (all_arith, rw smul-eq-mul at b)
+
+pub final_sq : (n r : ℕ) (v : Fin n → ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (BW : Matrix (Fin n) (Fin (r + 1)) ℤ)
+    (T : Matrix (Fin (r + 1)) (Fin (r + 1)) ℤ) (c : ℤ)
+    → consc n r v B ≡ BW *ₘ T
+    → Matrix.det ((consc n r v B) ᵀ *ₘ consc n r v B) ≡ c * Matrix.det (B ᵀ *ₘ B)
+    → c * Matrix.det (B ᵀ *ₘ B) ≡ Matrix.det T ^ₙ 2 * Matrix.det (BW ᵀ *ₘ BW)
+final_sq n r v B BW T c h g =
+    let e1 : ((BW *ₘ T) ᵀ) *ₘ (BW *ₘ T) ≡ T ᵀ *ₘ ((BW ᵀ *ₘ BW) *ₘ T) =
+        ap (λ X. X *ₘ (BW *ₘ T)) (Matrix.transpose-mul BW T) ∙ Matrix.mul_assoc (T ᵀ) (BW ᵀ) (BW *ₘ T)
+        ∙ ap (λ X. T ᵀ *ₘ X) (sym (Matrix.mul_assoc (BW ᵀ) BW T)) in
+    let hd : Matrix.det (((BW *ₘ T) ᵀ) *ₘ (BW *ₘ T)) ≡ Matrix.det T * (Matrix.det (BW ᵀ *ₘ BW) * Matrix.det T) =
+        ap Matrix.det e1 ∙ Matrix.det-mul (T ᵀ) ((BW ᵀ *ₘ BW) *ₘ T)
+        ∙ ap₂ ◌*◌ (Matrix.det-transpose T) (Matrix.det-mul (BW ᵀ *ₘ BW) T) in
+    sym g ∙ ap (λ X. Matrix.det (X ᵀ *ₘ X)) h ∙ hd ∙ by_ring (reify terms) tt
+
+pub fin_gen : (n r s : ℕ) → s ≡ r + 1 → (v : Fin n → ℤ) (B : Matrix (Fin n) (Fin r) ℤ) (c : ℤ)
+    → (BW : Matrix (Fin n) (Fin s) ℤ) (T : Matrix (Fin s) (Fin (r + 1)) ℤ)
+    → consc n r v B ≡ BW *ₘ T
+    → Matrix.det ((consc n r v B) ᵀ *ₘ consc n r v B) ≡ c * Matrix.det (B ᵀ *ₘ B)
+    → (t : ℤ) × (c * Matrix.det (B ᵀ *ₘ B) ≡ t ^ₙ 2 * Matrix.det (BW ᵀ *ₘ BW))
+fin_gen n r s e v B c =
+    subst (λ s'. (BW : Matrix (Fin n) (Fin s') ℤ) (T : Matrix (Fin s') (Fin (r + 1)) ℤ)
+            → consc n r v B ≡ BW *ₘ T
+            → Matrix.det ((consc n r v B) ᵀ *ₘ consc n r v B) ≡ c * Matrix.det (B ᵀ *ₘ B)
+            → (t : ℤ) × (c * Matrix.det (B ᵀ *ₘ B) ≡ t ^ₙ 2 * Matrix.det (BW ᵀ *ₘ BW)))
+      (sym e) (λ BW T h g. (Matrix.det T, final_sq n r v B BW T c h g))
+
+pub index_core : (n r s : ℕ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33)
+    → (Q : Matrix (Fin n) (Fin n) ℤ) → Q ᵀ ≡ Q → Q *ᵥ onev n ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (onev n)
+    → (B : Matrix (Fin n) (Fin r) ℤ) (C : Matrix (Fin r) (Fin n) ℤ)
+    → C *ₘ B ≡ 𝟙 → Nm n Q *ₘ B ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) B
+    → ((x : Fin n → ℤ) → Nm n Q *ᵥ x ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 77) x → B *ᵥ (C *ᵥ x) ≡ x)
+    → (BW : Matrix (Fin n) (Fin s) ℤ) (CW : Matrix (Fin s) (Fin n) ℤ)
+    → CW *ₘ BW ≡ 𝟙 → NWm n Q *ₘ BW ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 21) BW
+    → ((x : Fin n → ℤ) → NWm n Q *ᵥ x ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 21) x → BW *ᵥ (CW *ᵥ x) ≡ x)
+    → (t : ℤ) × (◌*◌ (#⟨ ℤ ⟩ 33) (Matrix.det (B ᵀ *ₘ B)) ≡ t ^ₙ 2 * Matrix.det (BW ᵀ *ₘ BW))
+index_core n r s hn Q hs hQ1 B C hCB hNB hker BW CW hCWB hNWBW hkerW =
+    let hNWB : NWm n Q *ₘ B ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 21) B = NWX n r Q B hNB (JX0 n r Q B hn hs hQ1 hNB) in
+    let hs1 : BW *ₘ (CW *ₘ consc n r (onev n) B) ≡ consc n r (onev n) B =
+        ker_cols n (r + 1) s (NWm n Q) (#⟨ ℤ ⟩ 21) (consc n r (onev n) B) BW CW (NWB1 n r Q B hn hQ1 hNWB) hkerW in
+    let hKT : (consr n r (onev n) (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) *ₘ BW) *ₘ (CW *ₘ consc n r (onev n) B) ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) (onem (r + 1)) =
+        Matrix.mul_assoc (consr n r (onev n) (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n))) BW (CW *ₘ consc n r (onev n) B)
+        ∙ ap (λ X. consr n r (onev n) (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) *ₘ X) hs1 ∙ S2B1 n r Q B C hn hs hQ1 hCB hNB in
+    let hTK : (CW *ₘ consc n r (onev n) B) *ₘ (consr n r (onev n) (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) *ₘ BW) ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) (onem s) =
+        Matrix.mul_assoc CW (consc n r (onev n) B) (consr n r (onev n) (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) *ₘ BW)
+        ∙ ap (λ X. CW *ₘ X) (sym (Matrix.mul_assoc (consc n r (onev n) B) (consr n r (onev n) (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n))) BW)
+            ∙ F2 n r s Q B C BW hn hQ1 hNWBW hker)
+        ∙ Matrix.mul-smul CW (#⟨ ℤ ⟩ 33) BW ∙ ap (λ X. ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) X) hCWB in
+    fin_gen n r s (dims s (r + 1) (CW *ₘ consc n r (onev n) B) (consr n r (onev n) (C *ₘ (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 33) 𝟙 - Jm n)) *ₘ BW) hTK hKT)
+      (onev n) B (#⟨ ℤ ⟩ 33) BW (CW *ₘ consc n r (onev n) B) (sym hs1)
+      (gramdet n r (onev n) B (#⟨ ℤ ⟩ 33) (onedot n hn) (hvB n r Q B hn hs hQ1 hNB))
+
+pub index_rel : (n r s : ℕ) → ◌≡◌ {A = ℤ} (ℕ↑ n) (# 33)
+    → (Q : Matrix (Fin n) (Fin n) ℤ) → Q ᵀ ≡ Q
+    → Q *ᵥ (λ (_ : Fin n). #⟨ ℤ ⟩ 1) ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 14) (λ (_ : Fin n). #⟨ ℤ ⟩ 1)
+    → Q *ₘ Q + Q ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 12) 𝟙 + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 6) (Matrix.of· (λ (_ _ : Fin n). #⟨ ℤ ⟩ 1))
+    → (B : Matrix (Fin n) (Fin r) ℤ) (C : Matrix (Fin r) (Fin n) ℤ)
+    → C *ₘ B ≡ 𝟙 → (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 11) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) - ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 6) (Matrix.of· (λ (_ _ : Fin n). #⟨ ℤ ⟩ 1))) *ₘ B ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 77) B
+    → ((x : Fin n → ℤ) → (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 11) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) - ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 6) (Matrix.of· (λ (_ _ : Fin n). #⟨ ℤ ⟩ 1))) *ᵥ x ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 77) x → B *ᵥ (C *ᵥ x) ≡ x)
+    → (BW : Matrix (Fin n) (Fin s) ℤ) (CW : Matrix (Fin s) (Fin n) ℤ)
+    → CW *ₘ BW ≡ 𝟙 → (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 3) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) - (Matrix.of· (λ (_ _ : Fin n). #⟨ ℤ ⟩ 1))) *ₘ BW ≡ ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 21) BW
+    → ((x : Fin n → ℤ) → (◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 3) (Q + ◌•◌ ⦃i = Matrix.smul⦄ (#⟨ ℤ ⟩ 4) 𝟙) - (Matrix.of· (λ (_ _ : Fin n). #⟨ ℤ ⟩ 1))) *ᵥ x ≡ ◌•◌ {M = ℤ} (#⟨ ℤ ⟩ 21) x → BW *ᵥ (CW *ᵥ x) ≡ x)
+    → (t : ℤ) × (◌*◌ (#⟨ ℤ ⟩ 33) (Matrix.det (B ᵀ *ₘ B)) ≡ t ^ₙ 2 * Matrix.det (BW ᵀ *ₘ BW))
+index_rel n r s hn Q hs hQ1 hQ2 B C hCB hNB hker BW CW hCWB hNWBW hkerW =
+    index_core n r s hn Q hs hQ1 B C hCB hNB hker BW CW hCWB hNWBW hkerW

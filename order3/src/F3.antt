@@ -1,0 +1,75 @@
+from mathlib.Algebra.Arithmetic.NatCast use #◌
+from mathlib.Algebra.Arithmetic.NatMinMax use min-le_left
+from mathlib.Algebra.Field.Defs use Field
+from mathlib.Algebra.GroupWithZero.Basic use pow-ne-zero
+from mathlib.Algebra.GroupWithZero.Defs use mul_left_cancel₀, mul_right_cancel₀
+from mathlib.Algebra.GroupWithZero.Units.Basic.IsUnit use iff_ne-zero as IsUnit-iff_ne-zero
+from mathlib.Basic.Logic.Basic use Fact
+from mathlib.Data.Fintype.Card.Fintype use card-Fin
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌
+from mathlib.Data.ZMod.Defs use ZMod
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.Order.Defs.PartialOrder use le_antisymm, le_trans
+from mathlib.Prelude.Base use Coded, Fin, refl, ℕ, 𝟘, 𝟙, ◌*◌, ◌•◌, ◌^ₙ◌, ◌≤◌, ◌≡◌
+from mathlib.SolverAdapter.Steps.Decide use by_decide, computes
+from mathlib.SolverAdapter.Calls use as_written, by_default, found, in_ring, ring_using, terms, ◌⨾◌
+from std.Logic use ◌≢◌
+mod Fact where
+  pub from mathlib.Basic.Logic.Basic.Fact use mk
+mod Nat where
+  pub from mathlib.Data.Nat.Prime.Defs.Nat use Primeᵖ
+  pub from mathlib.Data.Nat.Prime.Defs.Nat.Prime use three as Prime-three
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.Determinant.Basic.Matrix use det, det-mul, det-smul, det-transpose
+  pub from mathlib.Data.Matrix.Mul.Matrix use smul-mul, mul_assoc
+  pub from mathlib.LinearAlgebra.Matrix.Rank.Matrix use rank, rank-mul-le, rank-le-card_width, rank_of_IsUnit
+  pub from mathlib.LinearAlgebra.Matrix.NonsingularInverse.Matrix.IsUnit use iff_IsUnit-det
+
+pub rank_le {ℓ} : {F : Type ℓ} ⦃cF : Coded F⦄ ⦃fF : Field F⦄ {a b : ℕ}
+    (P : Matrix (Fin a) (Fin b) F) (S : Matrix (Fin b) (Fin a) F)
+    → Matrix.det (P *ₘ S) ≢ 𝟘 → a ≤ b
+rank_le {a = a} {b = b} P S h =
+    let hu = (Matrix.iff_IsUnit-det _).1 ((IsUnit-iff_ne-zero).1 h) in
+    let e : Matrix.rank (P *ₘ S) ≡ a = rw (Matrix.rank_of_IsUnit _ hu) (card-Fin a) in
+    let h1 = le_trans (Matrix.rank-mul-le P S) (min-le_left _ _) in
+    let h2 = le_trans h1 (Matrix.rank-le-card_width P) in
+    rw (← e, ← card-Fin b) h2
+
+instance pub three_prime : Fact (Nat.Primeᵖ 3)
+three_prime = Fact.mk Nat.Prime-three
+
+pub f3_rank_aux : (r r' : ℕ) (Kb : Matrix (Fin r) (Fin r) (ZMod 3)) (Kb' : Matrix (Fin r') (Fin r') (ZMod 3))
+    (P : Matrix (Fin r) (Fin r') (ZMod 3))
+    → Kb ≡ ◌•◌ {M = ZMod 3} (# 2) (P *ₘ Kb' *ₘ P ᵀ) → Matrix.det Kb ≢ 𝟘 → r ≤ r'
+f3_rank_aux r r' Kb Kb' P h d =
+    let e : Kb ≡ (◌•◌ {M = ZMod 3} (# 2) P) *ₘ (Kb' *ₘ P ᵀ) = rw (Matrix.smul-mul _ P _, ← Matrix.mul_assoc P Kb' (P ᵀ)) h in
+    rank_le (◌•◌ {M = ZMod 3} (# 2) P) (Kb' *ₘ P ᵀ) (rw (← e) d)
+
+pub f3_rank : (r r' : ℕ) (Kb : Matrix (Fin r) (Fin r) (ZMod 3)) (Kb' : Matrix (Fin r') (Fin r') (ZMod 3))
+    (P : Matrix (Fin r) (Fin r') (ZMod 3)) (P' : Matrix (Fin r') (Fin r) (ZMod 3))
+    → Kb ≡ ◌•◌ {M = ZMod 3} (# 2) (P *ₘ Kb' *ₘ P ᵀ) → Kb' ≡ ◌•◌ {M = ZMod 3} (# 2) (P' *ₘ Kb *ₘ P' ᵀ)
+    → Matrix.det Kb ≢ 𝟘 → Matrix.det Kb' ≢ 𝟘 → r ≡ r'
+f3_rank r r' Kb Kb' P P' h h' d d' =
+    le_antisymm (f3_rank_aux r r' Kb Kb' P h d) (f3_rank_aux r' r Kb' Kb P' h' d')
+
+pub f3_sq : (x : ZMod 3) → x ≢ 𝟘 → x * x ≡ 𝟙
+f3_sq = by_decide (unfold computes in refl)
+
+pub two_ne : ◌≢◌ {A = ZMod 3} (# 2) 𝟘
+two_ne = by_decide (unfold computes in refl)
+
+pub f3_det : (r : ℕ) (Kb Kb' P : Matrix (Fin r) (Fin r) (ZMod 3)) (delta delta' : ZMod 3)
+    → Kb ≡ ◌•◌ {M = ZMod 3} (# 2) (P *ₘ Kb' *ₘ P ᵀ)
+    → delta * Matrix.det Kb ≡ (# 2) ^ₙ r → delta' * Matrix.det Kb' ≡ 𝟙
+    → Matrix.det Kb ≢ 𝟘 → Matrix.det Kb' ≢ 𝟘 → delta ≡ delta'
+f3_det r Kb Kb' P delta delta' h h1 h2 d d' =
+    let a1 = Matrix.det-smul (P *ₘ Kb' *ₘ P ᵀ) (# 2) in
+    let a2 = rw (← h, Matrix.det-mul, Matrix.det-mul, Matrix.det-transpose, card-Fin r) at a1 in
+    let hD : Matrix.det P ≢ 𝟘 = λ hp. d (ring_using (in_ring (ZMod 3) ⨾ a2 ⨾ hp) (simp as_written (reify terms)) found tt) in
+    let hsq = f3_sq (Matrix.det P) hD in
+    let hX : Matrix.det Kb ≡ (# 2) ^ₙ r * Matrix.det Kb' =
+      ring_using (in_ring (ZMod 3) ⨾ a2 ⨾ hsq) (simp as_written (reify terms)) found tt in
+    let e1 : (# 2) ^ₙ r * (delta * Matrix.det Kb') ≡ (# 2) ^ₙ r * (delta' * Matrix.det Kb') =
+      ring_using (in_ring (ZMod 3) ⨾ h1 ⨾ hX ⨾ h2) (simp as_written (reify terms)) found tt in
+    mul_right_cancel₀ d' (mul_left_cancel₀ (pow-ne-zero r two_ne) e1)

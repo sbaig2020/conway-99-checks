@@ -1,0 +1,167 @@
+-- Sanity tests: would fail if the definitions used by conway_c3 were broken.
+from conway.Eis use E
+from conway.Eis.E use coded as E-coded, comm_ring as E-comm_ring, euclidean_domain as E-euclidean_domain, has_star as E-has_star, nontrivial as E-nontrivial, star_ring as E-star_ring
+from conway.Ident use matJ, ones, J_mul_ones
+from conway.Main use conway_c3
+from mathlib.Algebra.Arithmetic.Int use ℤ↑
+from mathlib.Algebra.Arithmetic.NatCast use #◌, #⟨◌⟩, ℕ↑
+from mathlib.Algebra.Notation.Defs use star
+from mathlib.Algebra.Ring.Defs use CommRing, IsDomain
+from mathlib.Algebra.Star.Basic use StarRing, star-of_nat
+from mathlib.Data.Matrix.Mul use ◌*ₘ◌, ◌*ᵥ◌
+from mathlib.Instances.Ring use all_rings
+from mathlib.LinearAlgebra.Matrix.ConjTranspose use ◌ᴴ
+from mathlib.LinearAlgebra.Matrix.Defs use Matrix, ◌ᵀ
+from mathlib.Prelude.Base use refl, ℤ, Coded, Fin, ℕ, 𝟙, 𝟘, ◌•◌, ◌≡◌, ⇓, ◌*◌, ◌+◌, ◌-◌, ◌<◌, -◌, ∃, obtain, ⟦◌⟧, ap, sym, ◌∙◌, by_fields, in_eq
+from mathlib.Algebra.Ring.Hom.Defs use ◌→+*◌
+from mathlib.SolverAdapter.Calls use by_ring, terms, found, ◌⨾◌, int_arith, nat_arith, by_algebra, words, by_default
+from mathlib.SolverAdapter.Combinations use by_combination
+from mathlib.Algebra.Group.Defs use sub_self
+from mathlib.Algebra.Group.DivInvMonoid use sub-eq-add-neg
+from mathlib.Algebra.Group.Hom.Defs use map-mul, map-one, map-sub
+from mathlib.Algebra.GroupWithZero.Defs use zero-mul
+from std.Logic use ◌≢◌
+from mathlib.Algebra.Star.Basic use star-add, star-mul
+from mathlib.Algebra.Group.Basic use sub-eq-zero
+from mathlib.Data.ZMod.Defs use ZMod
+from mathlib.SolverAdapter.Steps.Decide use by_decide, computes
+from mathlib.SolverAdapter.Combinations use ◌ᵉ*◌, ◌+ᵉ◌
+from mathlib.Data.Fin.VecNotation use !⟨◌，◌⟩, !⟨◌，◌，◌⟩
+mod Int where
+  unfoldable pub from mathlib.Base.Int.Int use computes
+  pub from mathlib.Data.Int.Cast.Basic.Int use cast-of_nat
+mod Matrix where
+  pub from mathlib.LinearAlgebra.Matrix.ConjTranspose.Matrix use conj_transpose-smul, conj_transpose-one, conj_transpose_apply
+  pub from mathlib.LinearAlgebra.Matrix.Defs.Matrix use of·, of_apply
+  pub from mathlib.Data.Matrix.Mul.Matrix use ring
+mod E where
+  unfoldable pub from conway.Eis.E use pi
+  pub from conway.Eis.E use w, w-sq, mk, of_int, computes, ext, conj, rho, rho-pi, rho-mul_pi, int_cast-val, star-eq, conj-w, conj-conj, norm, mul-conj
+
+-- (1)
+pub t_w_sq : E.w * E.w + E.w + 𝟙 ≡ 𝟘
+unfolding E.w E.computes E.of_int
+t_w_sq = E.ext (by_ring (reify terms) tt) (by_ring (reify terms) tt)
+
+pub t_w_cube : E.w * E.w * E.w ≡ 𝟙
+unfolding E.w E.computes E.of_int
+t_w_cube = E.ext (by_ring (reify terms) tt) (by_ring (reify terms) tt)
+
+pub t_w_ne_one : E.w ≡ 𝟙 → ⊥
+unfolding E.w E.of_int
+t_w_ne_one h = let e = ap (λ z. z.im) h in omega (nat_arith, int_arith)
+
+-- (2) star
+pub t_star_w : star E.w ≡ E.w * E.w
+unfolding E.conj E.w E.computes E.of_int
+t_star_w = E.star-eq E.w ∙ E.ext (by_ring (reify terms) tt) (by_ring (reify terms) tt)
+
+pub t_star_star : (z : E) → star (star z) ≡ z
+t_star_star z = ap (λ t. star t) (E.star-eq z) ∙ E.star-eq (E.conj z) ∙ E.conj-conj z
+
+pub t_star_add : (a b : E) → star (a + b) ≡ star a + star b
+t_star_add a b = star-add a b
+
+pub t_star_mul : (a b : E) → star (a * b) ≡ star b * star a
+t_star_mul a b = star-mul a b
+
+-- 2 + 3w  has star (2 - 3) + (-3) w
+pub t_star_2_3 : star (E.mk (# 2) (# 3)) ≡ E.mk (# 2 - # 3) (- # 3)
+unfolding E.conj
+t_star_2_3 = E.star-eq _
+
+-- (3)
+one_ne : ◌≢◌ {A = ZMod 3} 𝟙 𝟘
+one_ne = by_decide (unfold computes in refl)
+
+pub t_pi_not_dvd : (∃ λ (c : E). 𝟙 ≡ E.pi * c) → ⊥
+t_pi_not_dvd h = obtain h λ c hc. one_ne (sym (map-one {F = E →+* ZMod 3} E.rho) ∙ ap (λ z. ⟦ E.rho ⟧ z) hc ∙ E.rho-mul_pi c)
+
+pub t_pi_not_unit : (u : E) → E.pi * u ≡ 𝟙 → ⊥
+t_pi_not_unit u h = t_pi_not_dvd ∣ (u, sym h) ∣₁
+
+pub t_pi_eq : E.pi ≡ 𝟙 - E.w
+unfolding E.pi
+t_pi_eq = refl
+
+pub t_pi_ne_zero : E.pi ≡ 𝟘 → ⊥
+t_pi_ne_zero h = t_w_ne_one (sym (sub-eq-zero.0 (sym t_pi_eq ∙ h)))
+
+pub t_pi_mk : E.pi ≡ E.mk (# 1) (- # 1)
+unfolding E.computes E.w E.of_int
+t_pi_mk = t_pi_eq ∙ sub-eq-add-neg 𝟙 E.w ∙ E.ext (omega (nat_arith, int_arith)) (omega (nat_arith, int_arith))
+
+-- 3 = - w^2 (1 - w)^2
+pub t_pi_sq : #⟨ E ⟩ 3 ≡ - (E.w * E.w * (E.pi * E.pi))
+t_pi_sq = rw t_pi_eq (by_combination (t_w_sq ᵉ* (E.w * E.w - #⟨ E ⟩ 3 * E.w + #⟨ E ⟩ 3)) (by_ring (reify terms) tt))
+
+pub t_norm_pi : E.norm E.pi ≡ # 3
+unfolding E.norm Int.computes mathlib.Algebra.Arithmetic.Int.sub
+t_norm_pi = rw t_pi_mk refl
+
+-- (4) cast
+pub t_cast : (n : ℤ) → ℤ↑ {R = E} n ≡ E.mk n (# 0)
+unfolding E.of_int
+t_cast n = refl
+
+pub t_cast_inj : (a b : ℤ) → ℤ↑ {R = E} a ≡ ℤ↑ b → a ≡ b
+t_cast_inj a b h = ap (λ z. z.re) (sym (t_cast a) ∙ h ∙ t_cast b)
+
+pub t_cast_mul : ℤ↑ {R = E} (# 3) * ℤ↑ (# 4) ≡ ℤ↑ (# 12)
+unfolding E.computes
+t_cast_mul = rw (t_cast (# 3), t_cast (# 4), t_cast (# 12)) (E.ext (by_ring (reify terms) tt) (by_ring (reify terms) tt))
+
+pub t_nat_lit : #⟨ E ⟩ 12 ≡ E.mk (# 12) (# 0)
+t_nat_lit = sym (Int.cast-of_nat {R = E} 12) ∙ t_cast (# 12)
+
+-- (5) M side
+pub t_M_herm : (#⟨ E ⟩ 3 • 𝟙 {α = Matrix (Fin 33) (Fin 33) E}) ᴴ ≡ #⟨ E ⟩ 3 • 𝟙 {α = Matrix (Fin 33) (Fin 33) E}
+t_M_herm = Matrix.conj_transpose-smul (#⟨ E ⟩ 3) 𝟙 ∙ ap (λ (s : E). s • (𝟙 {α = Matrix (Fin 33) (Fin 33) E}) ᴴ) (star-of_nat 3) ∙ ap (λ (X : Matrix (Fin 33) (Fin 33) E). #⟨ E ⟩ 3 • X) Matrix.conj_transpose-one
+
+pub t_M_sq : (#⟨ E ⟩ 3 • 𝟙 {α = Matrix (Fin 33) (Fin 33) E}) * (#⟨ E ⟩ 3 • 𝟙 {α = Matrix (Fin 33) (Fin 33) E}) + #⟨ E ⟩ 3 • 𝟙 {α = Matrix (Fin 33) (Fin 33) E} ≡ #⟨ E ⟩ 12 • 𝟙 {α = Matrix (Fin 33) (Fin 33) E}
+t_M_sq = by_algebra E ⦃r = Matrix.ring⦄ (reify words) tt
+
+pub t_star_w_ne : star E.w ≡ E.w → ⊥
+unfolding E.conj E.w E.of_int
+t_star_w_ne h = let e = ap (λ z. z.im) (sym (E.star-eq E.w) ∙ h) in omega (nat_arith, int_arith)
+
+abbrev pub Q3 : Matrix (Fin 3) (Fin 3) ℤ
+Q3 = Matrix.of· !⟨ (!⟨ # 2 ， # 1 ， # 1 ⟩) ， (!⟨ # 1 ， # 2 ， # 1 ⟩) ， (!⟨ # 1 ， # 1 ， # 2 ⟩) ⟩
+abbrev pub H2 : Matrix (Fin 2) (Fin 2) E
+H2 = Matrix.of· !⟨ (!⟨ 𝟘 ， E.mk (# 1) (# 1) ⟩) ， (!⟨ E.mk (# 0) (- # 1) ， 𝟘 ⟩) ⟩
+abbrev pub N2 : Matrix (Fin 2) (Fin 2) E
+N2 = Matrix.of· !⟨ (!⟨ 𝟘 ， E.w ⟩) ， (!⟨ E.w ， 𝟘 ⟩) ⟩
+
+-- 2x2 over E: [[0, 1+w],[1+w^2, 0]] (as mk 1 1, mk 0 (-1)) is Hermitian; [[0,w],[w,0]] is not
+pub t_one_plus_wsq : E.mk (# 0) (- # 1) ≡ 𝟙 + E.w * E.w
+unfolding E.computes E.w E.of_int
+t_one_plus_wsq = E.ext (by_ring (reify terms) tt) (by_ring (reify terms) tt)
+
+-- entries of H2 are a conjugate pair (this is what makes H2 Hermitian)
+pub t_conj_pair1 : star (E.mk (# 1) (# 1)) ≡ E.mk (# 0) (- # 1)
+unfolding E.conj
+t_conj_pair1 = E.star-eq _ ∙ E.ext (omega (nat_arith, int_arith)) refl
+
+pub t_conj_pair2 : star (E.mk (# 0) (- # 1)) ≡ E.mk (# 1) (# 1)
+unfolding E.conj
+t_conj_pair2 = E.star-eq _ ∙ E.ext (omega (nat_arith, int_arith)) (omega (nat_arith, int_arith))
+
+pub t_N2_not_herm : N2 ᴴ ≡ N2 → ⊥
+unfolding E.w mathlib.Basic.FunLike.Basic.DFunLike.coe mathlib.LinearAlgebra.Matrix.Defs.Matrix.of mathlib.Logic.Equiv.Defs.Equiv.refl mathlib.LinearAlgebra.Matrix.Defs.Matrix.unwrap mathlib.Data.Fin.VecNotation.Matrix.vec_cons mathlib.Data.Fin.Tuple.Basic.Fin.cons mathlib.Algebra.Arithmetic.FinLemmas.cases mathlib.Algebra.Arithmetic.FinLemmas.induction mathlib.Algebra.Arithmetic.FinLemmas.induction-go
+t_N2_not_herm h = t_star_w_ne (sym (Matrix.conj_transpose_apply N2 𝟙 𝟘) ∙ ap (λ X. ⇓ X 𝟘 𝟙) h)
+
+-- (6) shapes at n = 3, Q = [[2,1,1],[1,2,1],[1,1,2]] over Z
+pub t_Q3_symm : Q3 ᵀ ≡ Q3
+t_Q3_symm = by_decide (unfold computes in refl)
+
+pub t_Q3_ones : Q3 *ᵥ ones 3 ≡ #⟨ ℤ ⟩ 4 • ones 3
+t_Q3_ones = by_decide (unfold computes in refl)
+
+pub t_Q3_sq : Q3 * Q3 ≡ 𝟙 + #⟨ ℤ ⟩ 5 • matJ 3
+t_Q3_sq = by_decide (unfold computes in refl)
+
+pub t_J3 : matJ 3 ≡ Matrix.of· !⟨ (!⟨ # 1 ， # 1 ， # 1 ⟩) ， (!⟨ # 1 ， # 1 ， # 1 ⟩) ， (!⟨ # 1 ， # 1 ， # 1 ⟩) ⟩
+t_J3 = by_decide (unfold computes in refl)
+
+pub t_J33_ones : matJ 33 *ᵥ ones 33 ≡ #⟨ ℤ ⟩ 33 • ones 33
+t_J33_ones = J_mul_ones 33 refl

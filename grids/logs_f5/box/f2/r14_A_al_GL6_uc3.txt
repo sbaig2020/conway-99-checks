@@ -1,0 +1,29 @@
+A k=14 GL=6 v=99 solver=cadical153 flags=al mode=ucubes units=[]: free pairs 1956 of 4851, vars 723948, clauses 2189016+4200, build 2s
+  ucube 3 UNSAT 1036.9s
+  ucube 7 UNSAT 654.8s
+  ucube 11 UNSAT 426.7s
+  ucube 15 UNSAT 337.7s
+RESULT ucubes part 3/4 budget 0: {'SAT': 0, 'UNSAT': 4, 'UNKNOWN': 0}, total 2456s {'restarts': 53445, 'conflicts': 1430915, 'decisions': 2388215, 'propagations': 5406220722}
+	Command being timed: "timeout 12325 /home/ubuntu/venv/bin/python -u f7.py 14 cadical153 al ucubes f5cases.txt 3 4 0"
+	User time (seconds): 2457.24
+	System time (seconds): 1.03
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 40:58.60
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 425768
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 296911
+	Voluntary context switches: 3
+	Involuntary context switches: 3698
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 40
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

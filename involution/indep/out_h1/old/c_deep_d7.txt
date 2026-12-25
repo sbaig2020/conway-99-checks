@@ -1,0 +1,2 @@
+deep seed 201 case 0 cube 1065 ERROR TimeoutError  | ['    rec(sel2, st2, N2, cand2)', '  File "/home/ubuntu/indep/core.py", line 541, in rec', '    raise TimeoutError', 'TimeoutError']
+deep seed 201 case 1 seeds 2 cube 1065 block 13 orbits [7, 4, 6, 2, 9, 5] ntypes [536, 536, 536, 20, 20, 20] myS 0 myW 0 engine [0, 0] levelsW [1, 11, 84, 385, 1, 0, 0] levelsS None danger 0 notes 0 tmine 44s ttotal 135s
